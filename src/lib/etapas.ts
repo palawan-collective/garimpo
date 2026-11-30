@@ -35,3 +35,13 @@ export const AGENTES: Record<string, string> = {
 
 export const brl = (centavos: number | null | undefined) =>
   ((centavos ?? 0) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+
+/** Currency shown for each checkout provider; BRL for the Brazilian ones. */
+export const MOEDA_PROVEDOR: Record<string, string> = { xendit: "PHP" };
+
+export const formatarCentavos = (centavos: number | null | undefined, provedor?: string | null) => {
+  const moeda = (provedor && MOEDA_PROVEDOR[provedor]) || "BRL";
+  const local = moeda === "PHP" ? "en-PH" : moeda === "USD" ? "en-US" : "pt-BR";
+  return new Intl.NumberFormat(local, { style: "currency", currency: moeda }).format((centavos ?? 0) / 100);
+};
