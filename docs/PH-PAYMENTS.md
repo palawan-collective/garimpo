@@ -1,6 +1,12 @@
 # Payments: Philippines + international cards
 
-This fork adds **Xendit** as a checkout. The upstream Brazilian providers (Pix, Mercado Pago, Asaas, Stripe) are untouched. Stripe is not available to Philippine businesses, so Xendit is the practical replacement.
+## Use now: GCash QR (manual)
+
+No account approval or API key needed. In **Conexões → Checkout → GCash QR (manual)**, enter your GCash number, the account name, and optionally a public https link to your GCash QR image. Save and activate. Every payment link then shows the QR and/or number in pesos. The buyer pays and messages the seller; the seller clicks **Marcar paga** in **Cobranças** to close the deal. Nothing is auto-confirmed.
+
+## Later: Xendit
+
+This fork also adds **Xendit** as a checkout. The upstream Brazilian providers (Pix, Mercado Pago, Asaas, Stripe) are untouched. Stripe is not available to Philippine businesses, so Xendit is the practical replacement.
 
 ## Xendit — local payments and foreign cards
 
