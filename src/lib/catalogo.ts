@@ -77,6 +77,16 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
+        id: "gcash_manual",
+        nome: "GCash QR (manual)",
+        resumo: "Show your GCash QR code and number on the payment link. You confirm each payment by hand — no account approval needed.",
+        campos: [
+          { id: "numero", rotulo: "GCash number", exemplo: "09171234567" },
+          { id: "nome", rotulo: "Account name", exemplo: "Juan Dela Cruz" },
+          { id: "qrUrl", rotulo: "QR code image URL", tipo: "url", opcional: true, dica: "Public https link to your GCash QR image. The link shows it to the buyer." },
+        ],
+      },
+      {
         id: "xendit",
         nome: "Xendit",
         resumo: "Philippines: GCash, Maya, online banking, and international Visa/Mastercard/JCB cards. Foreign cards need Xendit approval.",
