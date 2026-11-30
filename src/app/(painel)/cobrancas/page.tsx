@@ -7,11 +7,11 @@ import { Icone } from "@/components/icones";
 import { Avatar, Cabecalho, Campo, quando, Vazio } from "@/components/ui";
 import { ativo, enderecoPublico } from "@/lib/config";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { formatarCentavos } from "@/lib/etapas";
 
 export const metadata = { title: "Cobranças" };
 
-const NOME_PROVEDOR: Record<string, string> = { mercadopago: "Mercado Pago", stripe: "Stripe", asaas: "Asaas", pix_manual: "Pix direto" };
+const NOME_PROVEDOR: Record<string, string> = { mercadopago: "Mercado Pago", stripe: "Stripe", asaas: "Asaas", pix_manual: "Pix direto", xendit: "Xendit" };
 const STATUS: Record<string, { nome: string; cor: string }> = {
   ABERTA: { nome: "Aguardando", cor: "selo-alerta" },
   PENDENTE: { nome: "Processando", cor: "selo-info" },
@@ -43,7 +43,7 @@ export default async function Cobrancas() {
                   <input name="titulo" className="campo" placeholder="Site profissional + domínio" required />
                 </Campo>
                 <div className="grid grid-cols-2 gap-3">
-                  <Campo rotulo="Valor (R$)">
+                  <Campo rotulo="Valor">
                     <input name="valor" className="campo num" inputMode="decimal" placeholder="497,00" required />
                   </Campo>
                   <Campo rotulo="Vale por (dias)">
@@ -53,7 +53,7 @@ export default async function Cobrancas() {
                 <Campo rotulo="Nome do cliente">
                   <input name="nomeCliente" className="campo" />
                 </Campo>
-                <Campo rotulo="E-mail do cliente" dica="O Pix do Mercado Pago pede e-mail; sem ele, a página pergunta.">
+                <Campo rotulo="E-mail do cliente" dica="Needed for Mercado Pago Pix; optional elsewhere.">
                   <input name="email" type="email" className="campo" />
                 </Campo>
                 <Campo rotulo="Descrição">
@@ -73,12 +73,12 @@ export default async function Cobrancas() {
       <section className="escalonado mb-8 grid gap-4 sm:grid-cols-3">
         <div className="caixa hachura p-5">
           <p className="rotulo">Recebido</p>
-          <p className="num mt-2 text-[30px] font-medium leading-none text-ok">{brl(pagas._sum.valor ?? 0)}</p>
+          <p className="num mt-2 text-[30px] font-medium leading-none text-ok">{formatarCentavos(pagas._sum.valor ?? 0, checkout?.id)}</p>
           <p className="mt-2 text-[13px] text-tinta-3">{pagas._count._all} {pagas._count._all === 1 ? "pagamento" : "pagamentos"}</p>
         </div>
         <div className="caixa hachura p-5">
           <p className="rotulo">Em aberto</p>
-          <p className="num mt-2 text-[30px] font-medium leading-none">{brl(abertas._sum.valor ?? 0)}</p>
+          <p className="num mt-2 text-[30px] font-medium leading-none">{formatarCentavos(abertas._sum.valor ?? 0, checkout?.id)}</p>
           <p className="mt-2 text-[13px] text-tinta-3">{abertas._count._all} {abertas._count._all === 1 ? "link no ar" : "links no ar"}</p>
         </div>
         <div className="caixa hachura p-5">
@@ -103,7 +103,7 @@ export default async function Cobrancas() {
                   </p>
                 </div>
                 <span className={`selo ${st.cor}`}>{st.nome}</span>
-                <span className="num w-[110px] text-right text-[17px] font-medium">{brl(c.valor)}</span>
+                <span className="num w-[110px] text-right text-[17px] font-medium">{formatarCentavos(c.valor, c.provedor)}</span>
                 <div className="flex items-center gap-1.5">
                   <Copiar texto={`${base}/pagar/${c.token}`} rotulo="Copiar link" />
                   {aberta && (
