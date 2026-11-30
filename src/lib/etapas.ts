@@ -34,7 +34,7 @@ export const AGENTES: Record<string, string> = {
 };
 
 export const brl = (centavos: number | null | undefined) =>
-  ((centavos ?? 0) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  ((centavos ?? 0) / 100).toLocaleString("en-PH", { style: "currency", currency: "PHP" });
 
 
 /** Currency shown for each checkout provider; BRL for the Brazilian ones. */
