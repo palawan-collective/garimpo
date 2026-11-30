@@ -44,3 +44,12 @@ export function xenditInvoiceBody(o: {
 export function xenditPaid(status: unknown): boolean {
   return status === "PAID";
 }
+
+/** Details shown on a manual GCash QR payment page. */
+export function gcashDetalhes(v: CheckoutValores) {
+  return {
+    numero: String(v.numero ?? "").trim(),
+    nome: String(v.nome ?? "").trim(),
+    qrUrl: String(v.qrUrl ?? "").trim(),
+  };
+}

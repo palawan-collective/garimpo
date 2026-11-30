@@ -239,6 +239,8 @@ export async function criarCobranca(c: NovaCobranca, req?: Request) {
   else if (a.id === "stripe") criado = await criarStripe(a.valores, c, token, base);
   else if (a.id === "asaas") criado = await criarAsaas(a.valores, c, token, base);
   else if (a.id === "xendit") criado = await criarXendit(a.valores, c, token, base);
+  else if (a.id === "gcash_manual")
+    criado = { externoId: null, urlPagamento: null, pixCopiaCola: a.valores.qrUrl ? String(a.valores.qrUrl) : null };
   else if (a.id === "pix_manual")
     criado = { externoId: null, urlPagamento: null, pixCopiaCola: pixCopiaCola({ chave: String(a.valores.chave), nome: String(a.valores.nome), cidade: String(a.valores.cidade), valorCentavos: c.valor, txid: token }) };
   else throw new Error("Checkout desconhecido.");
