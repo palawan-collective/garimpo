@@ -47,14 +47,21 @@ export default async function VisaoGeral() {
   const acoes: { titulo: string; texto: string; href: string; icone: NomeIcone; destaque?: boolean }[] = [];
   if (responderam.length) acoes.push({ titulo: `${responderam.length === 4 ? "4+" : responderam.length} ${responderam.length === 1 ? "pessoa respondeu" : "pessoas responderam"}`, texto: responderam.map((r) => r.nome).join(", "), href: `/conversas?f=responderam&n=${responderam[0].id}`, icone: "mensagem", destaque: true });
   if (previasParadas.length) acoes.push({ titulo: `${previasParadas.length} ${previasParadas.length === 1 ? "prévia esperando" : "prévias esperando"} envio`, texto: previasParadas.map((r) => r.nome).join(", "), href: `/negocios/${previasParadas[0].id}`, icone: "previas" });
-  if (faltando.length) acoes.push({ titulo: `Falta ligar ${faltando.length === 1 ? "1 conexão" : `${faltando.length} conexões`}`, texto: faltando.map((g) => ({ checkout: "Checkout", whatsapp: "WhatsApp", rastro: "Rastro", email: "E-mail" })[g]).join(", "), href: `/conexoes?g=${faltando[0]}`, icone: "conexoes" });
+  if (faltando.length) acoes.push({ titulo: `Falta ligar ${faltando.length === 1 ? "1 conexão" : `${faltando.length} conexões`}`, texto: faltando.map((g) => ({ checkout: "Checkout", whatsapp: "WhatsApp", rastro: "Rastro", email: "E-mail" })[g]).join(", "), href: "/onboarding", icone: "conexoes" });
   acoes.push({ titulo: "Buscar negócios novos", texto: "Sem site e com nota boa costumam ser o melhor alvo.", href: "/rastro", icone: "rastro" });
 
   return (
     <>
+      <Link href="/onboarding" className="caixa caixa-viva mb-6 flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <span>
+            <span className="block text-[16px] font-semibold">{setup.concluido ? "Setup & preferences" : "Finish your setup"}</span>
+          <span className="mt-0.5 block text-[13px] text-tinta-3">Connect payments, WhatsApp and your first search in a few guided steps.</span>
+          </span>
+        <span className="btn btn-acao">Open setup →</span>
+      </Link>
       <header className="mb-10 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="sobrelinha mb-2">{new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p>
+          <p className="sobrelinha mb-2">{new Intl.DateTimeFormat("en-PH", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Manila" }).format(new Date()).toUpperCase()}</p>
           <h1 className="text-[34px] leading-[1.02] sm:text-[44px]">
             {saudacao()}, {primeiroNome}.
           </h1>
@@ -70,7 +77,7 @@ export default async function VisaoGeral() {
           </p>
         </div>
         <Link href="/rastro" className="btn btn-acao btn-lg">
-          <Icone nome="rastro" /> Buscar negócios
+          <Icone nome="rastro" /> Search businesses
         </Link>
       </header>
 
