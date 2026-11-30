@@ -7,6 +7,7 @@ import {
   xenditCurrency,
   xenditInvoiceBody,
   xenditPaid,
+  gcashDetalhes,
 } from "../src/lib/checkout/providers-ph.ts";
 
 test("Xendit uses basic auth and PHP by default", () => {
@@ -25,4 +26,13 @@ test("Xendit invoice carries token, amount and callback", () => {
   assert.deepEqual(b.customer, { email: "a@b.com" });
   assert.equal(xenditPaid("PAID"), true);
   assert.equal(xenditPaid("PENDING"), false);
+});
+
+test("GCash manual details are trimmed and safe to display", () => {
+  assert.deepEqual(gcashDetalhes({ numero: " 09171234567 ", nome: " Juan ", qrUrl: " https://img.test/qr.png " }), {
+    numero: "09171234567",
+    nome: "Juan",
+    qrUrl: "https://img.test/qr.png",
+  });
+  assert.deepEqual(gcashDetalhes({}), { numero: "", nome: "", qrUrl: "" });
 });
