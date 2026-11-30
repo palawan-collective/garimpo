@@ -14,7 +14,6 @@ export async function enderecosWebhook() {
     mercadopago: [`${b}/api/webhooks/mercadopago`],
     stripe: [`${b}/api/webhooks/stripe`],
     asaas: [`${b}/api/webhooks/asaas`],
-    xendit: [`${b}/api/webhooks/xendit`],
     evolution: [`${b}/api/whatsapp/evolution?t=${await marcaWebhook("evolution")}`],
     meta: [`${b}/api/whatsapp/meta`],
     zapi: [`${b}/api/whatsapp/zapi?t=${await marcaWebhook("zapi")}`],

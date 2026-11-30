@@ -87,17 +87,6 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        id: "xendit",
-        nome: "Xendit",
-        resumo: "Philippines: GCash, Maya, online banking, and international Visa/Mastercard/JCB cards. Foreign cards need Xendit approval.",
-        ondePegar: { texto: "Xendit dashboard → Settings → Developers → API keys", link: "https://dashboard.xendit.co/settings/developers" },
-        campos: [
-          { id: "secretKey", rotulo: "Secret key", secreto: true, exemplo: "xnd_production_…" },
-          { id: "webhookToken", rotulo: "Callback verification token", secreto: true, opcional: true, dica: "The same token entered in Xendit's webhook settings (x-callback-token)." },
-          { id: "moeda", rotulo: "Currency", exemplo: "PHP", opcional: true, dica: "PHP by default. USD only for eligible accounts." },
-        ],
-      },
-      {
         id: "pix_manual",
         nome: "Pix direto",
         resumo: "Sem intermediário: gera o QR do Pix com a sua chave. Você confirma o pagamento à mão.",

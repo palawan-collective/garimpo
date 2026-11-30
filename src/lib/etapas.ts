@@ -38,7 +38,7 @@ export const brl = (centavos: number | null | undefined) =>
 
 
 /** Currency shown for each checkout provider; BRL for the Brazilian ones. */
-export const MOEDA_PROVEDOR: Record<string, string> = { xendit: "PHP", gcash_manual: "PHP" };
+export const MOEDA_PROVEDOR: Record<string, string> = { gcash_manual: "PHP" };
 
 export const formatarCentavos = (centavos: number | null | undefined, provedor?: string | null) => {
   const moeda = (provedor && MOEDA_PROVEDOR[provedor]) || "BRL";
