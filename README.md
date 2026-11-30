@@ -163,9 +163,8 @@ servicos/whatsapp  WhatsApp por QR code (Baileys)
 skills/            skills que entram na instalação
 ```
 
-MIT. Use, mude, venda o seu serviço com ele. Só não esquece de seguir o [@mongarde_](https://x.com/mongarde_). 
+MIT. Use, mude, venda o seu serviço com ele. Só não esquece de seguir o [@mongarde_](https://x.com/mongarde_).
 
+## GCash payments (Philippines)
 
-## Philippines + global payments
-
-This fork adds **GCash QR (manual)** and **Xendit** (GCash, Maya, local and foreign cards) as checkouts. See [docs/PH-PAYMENTS.md](docs/PH-PAYMENTS.md) for setup. The original MIT license and Brazilian providers are unchanged.
+This fork adds a **GCash QR (manual)** checkout: each payment link shows your GCash QR and number, and you confirm payment by hand. No gateway account needed. See [docs/PH-PAYMENTS.md](docs/PH-PAYMENTS.md). The original MIT license and Brazilian providers are unchanged.
