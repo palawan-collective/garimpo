@@ -164,3 +164,8 @@ skills/            skills que entram na instalação
 ```
 
 MIT. Use, mude, venda o seu serviço com ele. Só não esquece de seguir o [@mongarde_](https://x.com/mongarde_). 
+
+
+## Philippines + global payments
+
+This fork adds **Xendit** (GCash, Maya, local and foreign cards) as a checkout. See [docs/PH-PAYMENTS.md](docs/PH-PAYMENTS.md) for setup. The original MIT license and Brazilian providers are unchanged.
