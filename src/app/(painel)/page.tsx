@@ -1,5 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { estadoOnboarding } from "@/acoes/onboarding";
 
 import { Icone, type NomeIcone } from "@/components/icones";
 import { Avatar, quando, Vazio } from "@/components/ui";
@@ -12,12 +15,14 @@ import { exigirUsuario } from "@/lib/sessao";
 export const metadata = { title: "Visão geral" };
 
 function saudacao() {
-  const h = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hour12: false, timeZone: process.env.TZ_NEGOCIO || "America/Sao_Paulo" }).format(new Date()));
+  const h = Number(new Intl.DateTimeFormat("en-PH", { hour: "numeric", hour12: false, timeZone: process.env.TZ_NEGOCIO || "Asia/Manila" }).format(new Date()));
   return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
 }
 
 export default async function VisaoGeral() {
   const eu = await exigirUsuario();
+  const setup = await estadoOnboarding();
+  if (!setup.concluido) redirect("/onboarding");
   const [n, resumo, responderam, previasParadas, pendentes, feed, total] = await Promise.all([
     numerosDaSemana(),
     resumoIntegracoes(),

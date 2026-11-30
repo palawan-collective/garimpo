@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { estadoOnboarding } from "@/acoes/onboarding";
 import { Menu } from "@/components/menu";
 import { configGeral, resumoIntegracoes } from "@/lib/config";
 import { db } from "@/lib/db";
@@ -45,6 +46,7 @@ export default async function LayoutPainel({ children }: { children: React.React
         { href: "/conexoes", nome: "Conexões", icone: "conexoes" as const },
         { href: "/chaves", nome: "API e chaves", icone: "chaves" as const },
         { href: "/conta", nome: "Conta e sistema", icone: "conta" as const },
+        { href: "/onboarding", nome: "Setup", icone: "conexoes" as const },
       ],
     },
     { nome: "Comunidade", itens: [{ href: "/pedagio", nome: "Pedágio", icone: "pedagio" as const }] },
