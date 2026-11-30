@@ -5,7 +5,8 @@ import { Atualizar, Copiar } from "@/components/cliente";
 import { Marca } from "@/components/menu";
 import { PixMercadoPago } from "@/components/pix-mp";
 import { conferirPagamento } from "@/lib/checkout";
-import { configGeral } from "@/lib/config";
+import { gcashDetalhes } from "@/lib/checkout/providers-ph";
+import { configGeral, integracao } from "@/lib/config";
 import { db } from "@/lib/db";
 import { formatarCentavos } from "@/lib/etapas";
 
@@ -17,7 +18,7 @@ export default async function Pagar({ params, searchParams }: { params: Promise<
   const sp = await searchParams;
   let c = await db.cobranca.findUnique({ where: { token } });
   if (!c) notFound();
-  if ((c.status === "ABERTA" || c.status === "PENDENTE") && c.provedor !== "pix_manual") {
+  if ((c.status === "ABERTA" || c.status === "PENDENTE") && c.provedor !== "pix_manual" && c.provedor !== "gcash_manual") {
     await conferirPagamento(c.id, { pagamentoId: sp.payment_id ?? sp.collection_id });
     c = (await db.cobranca.findUnique({ where: { token } }))!;
   }
@@ -25,10 +26,11 @@ export default async function Pagar({ params, searchParams }: { params: Promise<
   const vencida = c.expiraEm < new Date() && c.status !== "PAGA";
   const aberta = !vencida && (c.status === "ABERTA" || c.status === "PENDENTE");
   const qrManual = aberta && c.provedor === "pix_manual" && c.pixCopiaCola ? await QRCode.toDataURL(c.pixCopiaCola, { margin: 1, width: 440 }) : null;
+  const gcash = aberta && c.provedor === "gcash_manual" ? gcashDetalhes((await integracao("checkout", "gcash_manual")) ?? {}) : null;
 
   return (
     <div className="flex min-h-[100svh] flex-col items-center px-4 py-10 sm:justify-center">
-      {aberta && c.provedor !== "pix_manual" && <Atualizar segundos={6} />}
+      {aberta && c.provedor !== "pix_manual" && c.provedor !== "gcash_manual" && <Atualizar segundos={6} />}
       <main className="w-full max-w-[400px]">
         <div className="caixa overflow-hidden">
           <div className="border-b border-linha px-5 py-5">
@@ -53,6 +55,21 @@ export default async function Pagar({ params, searchParams }: { params: Promise<
                     Pagar com cartão
                   </a>
                 )}
+              </div>
+            ) : c.provedor === "gcash_manual" ? (
+              <div className="flex flex-col items-center gap-3 text-center">
+                {c.pixCopiaCola && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={c.pixCopiaCola} alt="GCash QR code" width={220} height={220} className="rounded-lg border border-linha bg-white p-2" />
+                )}
+                {gcash?.numero && (
+                  <div className="w-full">
+                    <p className="text-[13px] text-tinta-3">GCash number {gcash.nome ? `· ${gcash.nome}` : ""}</p>
+                    <code className="num mt-1 block w-full break-all rounded-lg bg-rebaixo p-3 text-left text-[14px]">{gcash.numero}</code>
+                    <Copiar texto={gcash.numero} rotulo="Copy GCash number" className="btn btn-linha btn-sm mt-2" />
+                  </div>
+                )}
+                <p className="text-[13px] text-tinta-3">Scan the QR or send the exact amount to the number above. Then message the sender your receipt. The seller confirms payment by hand.</p>
               </div>
             ) : c.provedor === "pix_manual" && c.pixCopiaCola ? (
               <div className="flex flex-col items-center gap-3 text-center">
