@@ -2,9 +2,11 @@ import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 
+import { Tradutor } from "@/components/tradutor";
+
 export const metadata: Metadata = {
-  title: { default: "Garimpo", template: "%s · Garimpo" },
-  description: "Prospecção do começo ao fim: acha o negócio, gera a prévia, conversa e cobra.",
+  title: { default: "Palawan Prospector", template: "%s · Palawan Prospector" },
+  description: "Find businesses, generate a preview site, message them on WhatsApp, and collect payment.",
   robots: { index: false, follow: false },
 };
 
@@ -17,7 +19,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Tema e menu recolhido aplicados antes da primeira pintura (sem piscar). */}
         <script
@@ -26,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body>{children}</body>
+      <body><Tradutor />{children}</body>
     </html>
   );
 }
