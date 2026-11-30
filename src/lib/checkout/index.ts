@@ -3,9 +3,6 @@ import "server-only";
 import { createHmac } from "node:crypto";
 
 import { pixCopiaCola } from "@/lib/checkout/pix";
-import {
-  xenditAuth, xenditBase, xenditCurrency, xenditInvoiceBody, xenditPaid,
-} from "@/lib/checkout/providers-ph";
 import { ativo, enderecoPublico, integracao, type Valores } from "@/lib/config";
 import { aleatorio, iguais } from "@/lib/cripto";
 import { db } from "@/lib/db";
@@ -180,52 +177,6 @@ async function conferirAsaas(v: Valores, linkId: string | null): Promise<boolean
   return (d.data ?? []).some((p) => ["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"].includes(p.status ?? ""));
 }
 
-// ------------------------------------------------------------ Xendit (Philippines)
-
-const xenditCabecalhos = (v: Valores) => ({
-  Authorization: xenditAuth(String(v.secretKey ?? "")),
-  "Content-Type": "application/json",
-  "User-Agent": "garimpo",
-});
-
-async function criarXendit(v: Valores, c: NovaCobranca, token: string, base: string): Promise<Criado> {
-  const r = await fetch(`${xenditBase}/v2/invoices`, {
-    method: "POST",
-    headers: xenditCabecalhos(v),
-    body: JSON.stringify(
-      xenditInvoiceBody({
-        token,
-        titulo: c.titulo,
-        descricao: c.descricao,
-        valorCentavos: c.valor,
-        moeda: xenditCurrency(v),
-        base,
-        callback: base.startsWith("https://"),
-        email: c.email,
-      }),
-    ),
-  });
-  const f = await json<{ id?: string; invoice_url?: string; message?: string }>(r, "Xendit");
-  if (!f.id || !f.invoice_url) throw new Error(`Xendit: resposta incompleta (${String(f.message ?? "")}).`);
-  return { externoId: f.id, urlPagamento: f.invoice_url, pixCopiaCola: null };
-}
-
-async function conferirXendit(v: Valores, invoiceId: string | null): Promise<boolean> {
-  if (!invoiceId) return false;
-  const r = await fetch(`${xenditBase}/v2/invoices/${encodeURIComponent(invoiceId)}`, {
-    headers: xenditCabecalhos(v),
-    cache: "no-store",
-  });
-  if (!r.ok) return false;
-  const f = (await r.json()) as { status?: string };
-  return xenditPaid(f.status);
-}
-
-/** Xendit envia o mesmo token cadastrado no cabeçalho x-callback-token. */
-export function assinaturaXenditValida(segredo: string, cabecalho: string | null) {
-  return !!cabecalho && iguais(cabecalho, segredo);
-}
-
 // ------------------------------------------------------------ comum
 
 export async function criarCobranca(c: NovaCobranca, req?: Request) {
@@ -238,7 +189,6 @@ export async function criarCobranca(c: NovaCobranca, req?: Request) {
   if (a.id === "mercadopago") criado = await criarMercadoPago(a.valores, c, token, base);
   else if (a.id === "stripe") criado = await criarStripe(a.valores, c, token, base);
   else if (a.id === "asaas") criado = await criarAsaas(a.valores, c, token, base);
-  else if (a.id === "xendit") criado = await criarXendit(a.valores, c, token, base);
   else if (a.id === "gcash_manual")
     criado = { externoId: null, urlPagamento: null, pixCopiaCola: a.valores.qrUrl ? String(a.valores.qrUrl) : null };
   else if (a.id === "pix_manual")
@@ -277,7 +227,6 @@ export async function conferirPagamento(cobrancaId: string, pista?: { pagamentoI
     if (c.provedor === "mercadopago") pago = await conferirMercadoPago(v, c.token, pista?.pagamentoId);
     else if (c.provedor === "stripe") pago = await conferirStripe(v, c.externoId);
     else if (c.provedor === "asaas") pago = await conferirAsaas(v, c.externoId);
-    else if (c.provedor === "xendit") pago = await conferirXendit(v, c.externoId);
   } catch {
     pago = false;
   }
