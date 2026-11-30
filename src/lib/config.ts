@@ -2,6 +2,7 @@ import "server-only";
 
 import { cifrar, decifrar } from "@/lib/cripto";
 import { GRUPOS, provedor, type GrupoId } from "@/lib/catalogo";
+import { GCASH_QR_URL } from "@/lib/checkout/providers-ph";
 import { db } from "@/lib/db";
 
 /**
@@ -39,6 +40,8 @@ async function lerJson<T>(chave: string, padrao: T): Promise<T> {
  * escreve: assim funcionam na primeira vez, sem colar token nenhum.
  */
 function doAmbiente(g: GrupoId, p: string): Valores | null {
+  if (g === "checkout" && p === "gcash_manual")
+    return { numero: process.env.GCASH_NUMERO ?? "", nome: process.env.GCASH_NOME ?? "", qrUrl: process.env.GCASH_QR_URL || GCASH_QR_URL };
   if (g === "rastro" && p === "rastro" && process.env.RASTRO_TOKEN) return { url: process.env.RASTRO_URL || "http://127.0.0.1:4310", token: process.env.RASTRO_TOKEN };
   if (g === "whatsapp" && p === "baileys" && process.env.WHATSAPP_TOKEN) return { url: process.env.WHATSAPP_URL || "http://127.0.0.1:4320", token: process.env.WHATSAPP_TOKEN };
   return null;
@@ -58,7 +61,7 @@ export async function integracao(g: GrupoId, p: string): Promise<Valores | null>
 
 /** Provedor ativo e os valores dele; null quando nada está ligado. */
 export async function ativo(g: GrupoId): Promise<{ id: string; valores: Valores } | null> {
-  const padrao = GRUPOS.find((x) => x.id === g)!.multiplo ? (g === "whatsapp" && process.env.WHATSAPP_TOKEN ? "baileys" : null) : GRUPOS.find((x) => x.id === g)!.provedores[0].id;
+  const padrao = GRUPOS.find((x) => x.id === g)!.multiplo ? (g === "whatsapp" && process.env.WHATSAPP_TOKEN ? "baileys" : g === "checkout" ? "gcash_manual" : null) : GRUPOS.find((x) => x.id === g)!.provedores[0].id;
   const id = (await lerBruto(`ativo.${g}`)) ?? padrao;
   if (!id) return null;
   const valores = await integracao(g, id);
