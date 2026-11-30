@@ -5,7 +5,7 @@ import { Atualizar, Copiar } from "@/components/cliente";
 import { Marca } from "@/components/menu";
 import { PixMercadoPago } from "@/components/pix-mp";
 import { conferirPagamento } from "@/lib/checkout";
-import { gcashDetalhes } from "@/lib/checkout/providers-ph";
+import { GCASH_QR_URL, gcashDetalhes } from "@/lib/checkout/providers-ph";
 import { configGeral, integracao } from "@/lib/config";
 import { db } from "@/lib/db";
 import { formatarCentavos } from "@/lib/etapas";
@@ -27,6 +27,7 @@ export default async function Pagar({ params, searchParams }: { params: Promise<
   const aberta = !vencida && (c.status === "ABERTA" || c.status === "PENDENTE");
   const qrManual = aberta && c.provedor === "pix_manual" && c.pixCopiaCola ? await QRCode.toDataURL(c.pixCopiaCola, { margin: 1, width: 440 }) : null;
   const gcash = aberta && c.provedor === "gcash_manual" ? gcashDetalhes((await integracao("checkout", "gcash_manual")) ?? {}) : null;
+  const gcashQr = gcash?.qrUrl || GCASH_QR_URL;
 
   return (
     <div className="flex min-h-[100svh] flex-col items-center px-4 py-10 sm:justify-center">
@@ -58,9 +59,9 @@ export default async function Pagar({ params, searchParams }: { params: Promise<
               </div>
             ) : c.provedor === "gcash_manual" ? (
               <div className="flex flex-col items-center gap-3 text-center">
-                {c.pixCopiaCola && (
+                {gcashQr && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.pixCopiaCola} alt="GCash QR code" width={220} height={220} className="rounded-lg border border-linha bg-white p-2" />
+                  <img src={gcashQr} alt="GCash QR code" width={220} height={220} className="rounded-lg border border-linha bg-white p-2" />
                 )}
                 {gcash?.numero && (
                   <div className="w-full">
