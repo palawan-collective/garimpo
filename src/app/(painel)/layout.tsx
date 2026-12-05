@@ -23,33 +23,33 @@ export default async function LayoutPainel({ children }: { children: React.React
   ]);
   const grupos = [
     {
-      nome: "Operação",
+      nome: "Operations",
       itens: [
-        { href: "/", nome: "Visão geral", icone: "visao" as const },
-        { href: "/esteira", nome: "Esteira", icone: "esteira" as const },
-        { href: "/rastro", nome: "Rastro", icone: "rastro" as const },
-        { href: "/conversas", nome: "Conversas", conta: naoLidas, icone: "conversas" as const },
+        { href: "/", nome: "Overview", icone: "visao" as const },
+        { href: "/esteira", nome: "Pipeline", icone: "esteira" as const },
+        { href: "/rastro", nome: "Business search", icone: "rastro" as const },
+        { href: "/conversas", nome: "Conversations", conta: naoLidas, icone: "conversas" as const },
       ],
     },
     {
-      nome: "Material",
+      nome: "Resources",
       itens: [
-        { href: "/previas", nome: "Prévias e modelos", icone: "previas" as const },
-        { href: "/skills", nome: "Skills dos agentes", icone: "skills" as const },
-        { href: "/lista-negra", nome: "Lista negra", icone: "lista" as const },
+        { href: "/previas", nome: "Previews & templates", icone: "previas" as const },
+        { href: "/skills", nome: "Agent skills", icone: "skills" as const },
+        { href: "/lista-negra", nome: "Blocked terms", icone: "lista" as const },
       ],
     },
-    { nome: "Dinheiro", itens: [{ href: "/cobrancas", nome: "Cobranças", icone: "cobrancas" as const }] },
+    { nome: "Billing", itens: [{ href: "/cobrancas", nome: "Payments", icone: "cobrancas" as const }] },
     {
-      nome: "Sistema",
+      nome: "Settings",
       itens: [
-        { href: "/conexoes", nome: "Conexões", icone: "conexoes" as const },
-        { href: "/chaves", nome: "API e chaves", icone: "chaves" as const },
-        { href: "/conta", nome: "Conta e sistema", icone: "conta" as const },
+        { href: "/conexoes", nome: "Integrations", icone: "conexoes" as const },
+        { href: "/chaves", nome: "API & keys", icone: "chaves" as const },
+        { href: "/conta", nome: "Account & settings", icone: "conta" as const },
         { href: "/onboarding", nome: "Setup", icone: "conexoes" as const },
       ],
     },
-    { nome: "Comunidade", itens: [{ href: "/pedagio", nome: "Pedágio", icone: "pedagio" as const }] },
+    { nome: "Community", itens: [{ href: "/pedagio", nome: "Community links", icone: "pedagio" as const }] },
   ];
   return (
     <div className="min-h-[100svh]">

@@ -1,11 +1,11 @@
 /** Colunas da esteira, na ordem. Compartilhado entre servidor e tela. */
 export const ETAPAS = [
-  { id: "ENCONTRADO", nome: "Encontrado", dica: "Veio do Rastro, da API ou foi cadastrado" },
-  { id: "PREVIA_PRONTA", nome: "Prévia pronta", dica: "Tem página gerada esperando envio" },
-  { id: "CONTATADO", nome: "Contatado", dica: "Recebeu a primeira mensagem" },
-  { id: "RESPONDEU", nome: "Respondeu", dica: "Uma pessoa respondeu" },
-  { id: "FECHADO", nome: "Fechado", dica: "Pagou ou fechou negócio" },
-  { id: "DESCARTADO", nome: "Descartado", dica: "Saiu da esteira" },
+  { id: "ENCONTRADO", nome: "Found", dica: "Found through business search, the API, or manual entry" },
+  { id: "PREVIA_PRONTA", nome: "Preview ready", dica: "Generated website awaiting delivery" },
+  { id: "CONTATADO", nome: "Contacted", dica: "Received the first message" },
+  { id: "RESPONDEU", nome: "Replied", dica: "A person replied" },
+  { id: "FECHADO", nome: "Closed", dica: "Paid or closed a deal" },
+  { id: "DESCARTADO", nome: "Discarded", dica: "Removed from the pipeline" },
 ] as const;
 
 export type Etapa = (typeof ETAPAS)[number]["id"];
@@ -14,23 +14,23 @@ export const ehEtapa = (v: unknown): v is Etapa => typeof v === "string" && ETAP
 export const ordemEtapa = (e: string) => ETAPAS.findIndex((x) => x.id === e);
 
 export const MOTIVOS = [
-  { id: "nao_respondeu", nome: "Não respondeu" },
-  { id: "sem_interesse", nome: "Sem interesse" },
-  { id: "sem_whatsapp", nome: "Sem WhatsApp" },
-  { id: "fora_do_perfil", nome: "Fora do perfil" },
-  { id: "outro", nome: "Outro" },
+  { id: "nao_respondeu", nome: "No response" },
+  { id: "sem_interesse", nome: "Not interested" },
+  { id: "sem_whatsapp", nome: "No WhatsApp" },
+  { id: "fora_do_perfil", nome: "Not a match" },
+  { id: "outro", nome: "Other" },
 ] as const;
 export type Motivo = (typeof MOTIVOS)[number]["id"];
 export const NOME_MOTIVO = Object.fromEntries(MOTIVOS.map((m) => [m.id, m.nome])) as Record<Motivo, string>;
 export const ehMotivo = (v: unknown): v is Motivo => typeof v === "string" && MOTIVOS.some((m) => m.id === v);
 
 export const AGENTES: Record<string, string> = {
-  RASTRO: "Rastro",
-  PREVIAS: "Prévias",
-  CONVERSA: "Conversa",
+  RASTRO: "Business search",
+  PREVIAS: "Previews",
+  CONVERSA: "Conversation",
   CHECKOUT: "Checkout",
-  VOCE: "Você",
-  AGENTE: "Agente",
+  VOCE: "You",
+  AGENTE: "Agent",
 };
 
 export const brl = (centavos: number | null | undefined) =>

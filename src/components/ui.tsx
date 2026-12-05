@@ -75,7 +75,7 @@ export function Aviso({ tipo = "info", children }: { tipo?: "info" | "ok" | "ale
 }
 
 /** Número com rótulo e comparação com a semana anterior. */
-export function Numero({ rotulo, valor, antes, formato = (n: number) => n.toLocaleString("pt-BR") }: { rotulo: string; valor: number; antes?: number; formato?: (n: number) => string }) {
+export function Numero({ rotulo, valor, antes, formato = (n: number) => n.toLocaleString("en-PH") }: { rotulo: string; valor: number; antes?: number; formato?: (n: number) => string }) {
   const dif = antes === undefined ? null : valor - antes;
   return (
     <div className="min-w-0 px-4 py-4 sm:px-5">
@@ -83,7 +83,7 @@ export function Numero({ rotulo, valor, antes, formato = (n: number) => n.toLoca
       <p className="num mt-1.5 truncate text-[26px] font-medium leading-none">{formato(valor)}</p>
       {dif !== null && (
         <p className={`mt-2 text-[12px] ${dif > 0 ? "text-ok" : dif < 0 ? "text-erro" : "text-tinta-3"}`}>
-          {dif === 0 ? "igual à semana passada" : `${dif > 0 ? "+" : "−"}${formato(Math.abs(dif))} na semana`}
+          {dif === 0 ? "same as last week" : `${dif > 0 ? "+" : "−"}${formato(Math.abs(dif))} this week`}
         </p>
       )}
     </div>
@@ -106,16 +106,16 @@ export function quando(d: Date | string | null | undefined) {
   if (!d) return "—";
   const data = typeof d === "string" ? new Date(d) : d;
   const s = (Date.now() - data.getTime()) / 1000;
-  if (s < 60) return "agora";
-  if (s < 3600) return `há ${Math.floor(s / 60)} min`;
-  if (s < 86400) return `há ${Math.floor(s / 3600)} h`;
-  if (s < 86400 * 7) return `há ${Math.floor(s / 86400)} d`;
-  return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 86400 * 7) return `${Math.floor(s / 86400)} d ago`;
+  return data.toLocaleDateString("en-PH", { day: "2-digit", month: "short" });
 }
 
 export function dataHora(d: Date | string | null | undefined) {
   if (!d) return "—";
-  return new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  return new Date(d).toLocaleString("en-PH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
 /** Iniciais num quadrado colorido pelo nome (sempre a mesma cor para o mesmo negócio). */
