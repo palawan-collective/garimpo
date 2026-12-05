@@ -10,7 +10,7 @@ export const Fechavel = createContext<(() => void) | null>(null);
 export type Resultado = { ok: boolean; mensagem?: string; ir?: string; dados?: Record<string, unknown> } | null;
 
 /** Botão de envio que mostra "aguarde" enquanto a ação roda. */
-export function Enviar({ children, className = "btn btn-acao", pendente = "Aguarde…", name, value }: { children: ReactNode; className?: string; pendente?: string; name?: string; value?: string }) {
+export function Enviar({ children, className = "btn btn-acao", pendente = "Please wait…", name, value }: { children: ReactNode; className?: string; pendente?: string; name?: string; value?: string }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" className={className} disabled={pending} name={name} value={value} aria-busy={pending}>
@@ -63,7 +63,7 @@ export function Form({
   );
 }
 
-export function Copiar({ texto, rotulo = "Copiar", className = "btn btn-linha btn-sm" }: { texto: string; rotulo?: string; className?: string }) {
+export function Copiar({ texto, rotulo = "Copy", className = "btn btn-linha btn-sm" }: { texto: string; rotulo?: string; className?: string }) {
   const [feito, setFeito] = useState(false);
   return (
     <button
@@ -79,7 +79,7 @@ export function Copiar({ texto, rotulo = "Copiar", className = "btn btn-linha bt
         }
       }}
     >
-      {feito ? "Copiado" : rotulo}
+      {feito ? "Copied" : rotulo}
     </button>
   );
 }
@@ -97,7 +97,7 @@ export function Atualizar({ segundos = 5 }: { segundos?: number }) {
 }
 
 /** Botão que confirma antes (sem window.confirm): primeiro clique arma, segundo executa. */
-export function Confirmar({ children, className = "btn btn-perigo btn-sm", texto = "Clique de novo para confirmar" }: { children: ReactNode; className?: string; texto?: string }) {
+export function Confirmar({ children, className = "btn btn-perigo btn-sm", texto = "Click again to confirm" }: { children: ReactNode; className?: string; texto?: string }) {
   const [armado, setArmado] = useState(false);
   const { pending } = useFormStatus();
   useEffect(() => {
@@ -136,7 +136,7 @@ export function TrocarTema() {
     }
   }, []);
   const proximo = tema === "escuro" ? "claro" : tema === "claro" ? null : "escuro";
-  const rotulo = tema === "escuro" ? "Tema escuro" : tema === "claro" ? "Tema claro" : "Tema do sistema";
+  const rotulo = tema === "escuro" ? "Dark theme" : tema === "claro" ? "Light theme" : "System theme";
   return (
     <button
       type="button"

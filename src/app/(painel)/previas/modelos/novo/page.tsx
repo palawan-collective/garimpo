@@ -3,20 +3,20 @@ import { Enviar, Form } from "@/components/cliente";
 import { ImportarHtml } from "@/components/importar-html";
 import { Cabecalho, Campo } from "@/components/ui";
 
-export const metadata = { title: "Importar modelo" };
+export const metadata = { title: "Import template" };
 
 export default function NovoModelo() {
   return (
     <>
-      <Cabecalho titulo="Importar modelo" voltar={{ href: "/previas", texto: "Prévias e modelos" }} sub="Use um HTML de arquivo único: CSS dentro do arquivo e imagens por link (https://…). Na próxima tela você escolhe o que vira variável." />
+      <Cabecalho titulo="Import template" voltar={{ href: "/previas", texto: "Previews & templates" }} sub="Use a single HTML file with embedded CSS and HTTPS image links. Choose the dynamic variables on the next screen." />
       <Form acao={criarModelo} className="caixa max-w-[760px] p-5">
         <div className="flex flex-col gap-5">
-          <Campo rotulo="Nome do modelo">
-            <input name="nome" className="campo" placeholder="Ex.: Clínica, tons claros" required />
+          <Campo rotulo="Template name">
+            <input name="nome" className="campo" placeholder="Example: Clinic, light theme" required />
           </Campo>
           <ImportarHtml />
           <div>
-            <Enviar>Importar e escolher as variáveis</Enviar>
+            <Enviar>Import and select variables</Enviar>
           </div>
         </div>
       </Form>

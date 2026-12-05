@@ -6,14 +6,14 @@ import { configGeral } from "@/lib/config";
 import { db, ehSqlite } from "@/lib/db";
 import { exigirUsuario } from "@/lib/sessao";
 
-export const metadata = { title: "Conta e sistema" };
+export const metadata = { title: "Account & settings" };
 
 export default async function Conta() {
   const eu = await exigirUsuario();
   const [geral, usuarios] = await Promise.all([configGeral(), db.usuario.findMany({ orderBy: { criadoEm: "asc" }, select: { id: true, nome: true, email: true } })]);
   return (
     <div className="max-w-[860px]">
-      <Cabecalho sobre="Sistema" titulo="Conta e sistema" />
+      <Cabecalho sobre="Settings" titulo="Account & settings" />
 
       <section className="caixa mb-8 flex items-center gap-4 p-5">
         <Avatar nome={eu.nome} tamanho={56} />
@@ -23,51 +23,51 @@ export default async function Conta() {
         </div>
       </section>
 
-      <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-tinta-3">Você</h2>
+      <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-tinta-3">Your account</h2>
       <div className="flex flex-col gap-3">
-        <Expansivel icone="usuario" titulo="Nome e e-mail" resumo={`${eu.nome} · ${eu.email}`}>
+        <Expansivel icone="usuario" titulo="Name and email" resumo={`${eu.nome} · ${eu.email}`}>
           <Form acao={salvarConta} fecharAoSalvar className="grid gap-4 sm:grid-cols-2">
-            <Campo rotulo="Nome">
+            <Campo rotulo="Name">
               <input name="nome" defaultValue={eu.nome} className="campo" />
             </Campo>
-            <Campo rotulo="E-mail de acesso">
+            <Campo rotulo="Login email">
               <input name="email" type="email" defaultValue={eu.email} className="campo" />
             </Campo>
             <div className="sm:col-span-2">
-              <Enviar>Salvar</Enviar>
+              <Enviar>Save</Enviar>
             </div>
           </Form>
         </Expansivel>
-        <Expansivel icone="cadeado" titulo="Senha" resumo="Trocar a senha derruba as outras sessões abertas." acao="Trocar">
+        <Expansivel icone="cadeado" titulo="Password" resumo="Changing your password signs you out of other active sessions." acao="Change">
           <Form acao={trocarSenha} limparAoSalvar className="grid gap-4 sm:grid-cols-2">
-            <Campo rotulo="Senha atual">
+            <Campo rotulo="Current password">
               <input name="atual" type="password" className="campo" autoComplete="current-password" />
             </Campo>
-            <Campo rotulo="Senha nova" dica="8 caracteres ou mais.">
+            <Campo rotulo="New password" dica="At least 8 characters.">
               <input name="nova" type="password" className="campo" autoComplete="new-password" minLength={8} />
             </Campo>
             <div className="sm:col-span-2">
-              <Enviar>Trocar senha</Enviar>
+              <Enviar>Change password</Enviar>
             </div>
           </Form>
         </Expansivel>
       </div>
 
-      <h2 className="mb-3 mt-10 text-[13px] font-semibold uppercase tracking-[0.08em] text-tinta-3">Sistema</h2>
+      <h2 className="mb-3 mt-10 text-[13px] font-semibold uppercase tracking-[0.08em] text-tinta-3">System</h2>
       <div className="flex flex-col gap-3">
-        <Expansivel icone="brilho" titulo="Nome e endereço" resumo={`${geral.nomeSistema} · ${geral.appUrl || "endereço descoberto sozinho"}`}>
+        <Expansivel icone="brilho" titulo="Name and public URL" resumo={`${geral.nomeSistema} · ${geral.appUrl || "Automatically detected URL"}`}>
           <Form acao={salvarSistema} fecharAoSalvar className="flex flex-col gap-4">
-            <Campo rotulo="Nome do sistema" dica="Aparece no menu, na tela de entrada e nos e-mails.">
+            <Campo rotulo="Product name" dica="Shown in the menu, sign-in screen and emails.">
               <input name="nomeSistema" defaultValue={geral.nomeSistema} className="campo" />
             </Campo>
-            <Campo rotulo="Endereço público" dica="Onde o sistema está no ar. Vai nos links de prévia, pagamento e webhooks.">
-              <input name="appUrl" defaultValue={geral.appUrl} className="campo num text-[14px]" placeholder="https://garimpo.seudominio.com" />
+            <Campo rotulo="Public URL" dica="Used for preview links, payment links and webhooks.">
+              <input name="appUrl" defaultValue={geral.appUrl} className="campo num text-[14px]" placeholder="https://your-domain.com" />
             </Campo>
-            <Campo rotulo="Prévia fica no ar por (dias)">
+            <Campo rotulo="Preview lifetime (days)">
               <input name="validade" type="number" min={1} max={365} defaultValue={geral.validadePreviaDias} className="campo num w-32" />
             </Campo>
             <div>
-              <Enviar>Salvar</Enviar>
+              <Enviar>Save</Enviar>
             </div>
           </Form>
         </Expansivel>
@@ -79,26 +79,26 @@ export default async function Conta() {
             </svg>
           </span>
           <div className="min-w-0 flex-1">
-            <p className="display text-[16px]">Banco de dados</p>
-            <p className="text-[13px] text-tinta-3">{ehSqlite() ? "SQLite local, na pasta dados/." : "Postgres."} Para trocar, mude a DATABASE_URL no .env e rode npm run db.</p>
+            <p className="display text-[16px]">Database</p>
+            <p className="text-[13px] text-tinta-3">{ehSqlite() ? "Local SQLite database in dados/." : "Postgres."} To change it, update DATABASE_URL in .env and run npm run db.</p>
           </div>
         </div>
       </div>
 
       <div className="mb-3 mt-10 flex items-center justify-between">
-        <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-tinta-3">Quem entra no painel</h2>
-        <Gaveta rotulo="Adicionar pessoa" botao="btn btn-linha btn-sm" icone="mais" titulo="Adicionar pessoa" descricao="Ela entra com este e-mail e senha e vê tudo.">
+        <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-tinta-3">Dashboard users</h2>
+        <Gaveta rotulo="Add user" botao="btn btn-linha btn-sm" icone="mais" titulo="Add user" descricao="This user can sign in and access the entire dashboard.">
           <Form acao={novoUsuario} fecharAoSalvar className="flex flex-col gap-4">
-            <Campo rotulo="Nome">
+            <Campo rotulo="Name">
               <input name="nome" className="campo" />
             </Campo>
-            <Campo rotulo="E-mail">
+            <Campo rotulo="Email">
               <input name="email" type="email" className="campo" />
             </Campo>
-            <Campo rotulo="Senha inicial">
+            <Campo rotulo="Initial password">
               <input name="senha" type="password" className="campo" autoComplete="new-password" />
             </Campo>
-            <Enviar className="btn btn-acao btn-lg">Adicionar</Enviar>
+            <Enviar className="btn btn-acao btn-lg">Add user</Enviar>
           </Form>
         </Gaveta>
       </div>
@@ -111,10 +111,10 @@ export default async function Conta() {
               <span className="block truncate text-[13px] text-tinta-3">{u.email}</span>
             </span>
             {u.id === eu.id ? (
-              <span className="selo">você</span>
+              <span className="selo">You</span>
             ) : (
               <form action={removerUsuario.bind(null, u.id)}>
-                <Confirmar>Remover</Confirmar>
+                <Confirmar>Remove</Confirmar>
               </form>
             )}
           </li>
