@@ -5,8 +5,8 @@
 
 export type CheckoutValores = Record<string, string | boolean | string[]>;
 
-/** QR hosted in the repo, used when no custom QR is configured. */
-export const GCASH_QR_URL = "https://raw.githubusercontent.com/palawan-collective/garimpo/main/public/gcash-qr.jpeg";
+/** No default payment recipient: configure your own QR in Settings. */
+export const GCASH_QR_URL = "";
 
 /** Details shown on a manual GCash QR payment page. */
 export function gcashDetalhes(v: CheckoutValores) {

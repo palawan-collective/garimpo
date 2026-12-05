@@ -41,59 +41,17 @@ export const GRUPOS: Grupo[] = [
   {
     id: "checkout",
     nome: "Checkout",
-    pergunta: "Onde você recebe os pagamentos?",
+    pergunta: "Configure your GCash payment details",
     multiplo: true,
     provedores: [
       {
-        id: "mercadopago",
-        nome: "Mercado Pago",
-        resumo: "Pix na hora e cartão em até 12x. Confirma o pagamento sozinho pelo webhook.",
-        ondePegar: { texto: "Suas integrações → Credenciais de produção", link: "https://www.mercadopago.com.br/developers/panel/app" },
-        campos: [
-          { id: "accessToken", rotulo: "Access token", secreto: true, exemplo: "APP_USR-…" },
-          { id: "webhookSecret", rotulo: "Assinatura secreta do webhook", secreto: true, opcional: true, dica: "Em Webhooks → Assinatura secreta. Sem ela, o pagamento é conferido direto na API." },
-        ],
-      },
-      {
-        id: "stripe",
-        nome: "Stripe",
-        resumo: "Cartão do mundo todo, Apple Pay e Google Pay pelo Checkout da Stripe.",
-        ondePegar: { texto: "Developers → API keys", link: "https://dashboard.stripe.com/apikeys" },
-        campos: [
-          { id: "secretKey", rotulo: "Secret key", secreto: true, exemplo: "sk_live_…" },
-          { id: "webhookSecret", rotulo: "Signing secret do webhook", secreto: true, opcional: true, exemplo: "whsec_…", dica: "Evento checkout.session.completed apontando para /api/webhooks/stripe." },
-          { id: "moeda", rotulo: "Moeda", exemplo: "brl", opcional: true },
-        ],
-      },
-      {
-        id: "asaas",
-        nome: "Asaas",
-        resumo: "Pix, boleto e cartão. Bom para quem já emite nota pelo Asaas.",
-        ondePegar: { texto: "Integrações → Chave de API", link: "https://www.asaas.com/customerApiAccessToken/index" },
-        campos: [
-          { id: "apiKey", rotulo: "Chave de API", secreto: true, exemplo: "$aact_…" },
-          { id: "sandbox", rotulo: "Usar o sandbox (teste)", tipo: "booleano", opcional: true },
-          { id: "webhookToken", rotulo: "Token do webhook", secreto: true, opcional: true, dica: "O mesmo token que você puser no webhook do Asaas (/api/webhooks/asaas)." },
-        ],
-      },
-      {
         id: "gcash_manual",
         nome: "GCash QR (manual)",
-        resumo: "Show your GCash QR code and number on the payment link. You confirm each payment by hand — no account approval needed.",
+        resumo: "Show your GCash QR code and number on the payment link. Verify each transfer in your GCash account before marking it paid.",
         campos: [
           { id: "numero", rotulo: "GCash number", exemplo: "09171234567" },
           { id: "nome", rotulo: "Account name", exemplo: "Juan Dela Cruz" },
-          { id: "qrUrl", rotulo: "QR code image URL", tipo: "url", opcional: true, dica: "Public https link to your GCash QR image. The link shows it to the buyer." },
-        ],
-      },
-      {
-        id: "pix_manual",
-        nome: "Pix direto",
-        resumo: "Sem intermediário: gera o QR do Pix com a sua chave. Você confirma o pagamento à mão.",
-        campos: [
-          { id: "chave", rotulo: "Chave Pix", exemplo: "e-mail, celular, CPF/CNPJ ou aleatória" },
-          { id: "nome", rotulo: "Nome de quem recebe", exemplo: "Maria Souza" },
-          { id: "cidade", rotulo: "Cidade", exemplo: "São Paulo" },
+          { id: "qrUrl", rotulo: "QR code image URL", tipo: "url", opcional: true, dica: "Add your own QR image URL here. Leave blank to show a non-payable placeholder." },
         ],
       },
     ],

@@ -9,15 +9,15 @@ import { ativo, enderecoPublico } from "@/lib/config";
 import { db } from "@/lib/db";
 import { formatarCentavos } from "@/lib/etapas";
 
-export const metadata = { title: "Cobranças" };
+export const metadata = { title: "Payments" };
 
 const NOME_PROVEDOR: Record<string, string> = { mercadopago: "Mercado Pago", stripe: "Stripe", asaas: "Asaas", pix_manual: "Pix direto", gcash_manual: "GCash QR" };
 const STATUS: Record<string, { nome: string; cor: string }> = {
-  ABERTA: { nome: "Aguardando", cor: "selo-alerta" },
-  PENDENTE: { nome: "Processando", cor: "selo-info" },
-  PAGA: { nome: "Paga", cor: "selo-ok" },
-  CANCELADA: { nome: "Cancelada", cor: "selo-erro" },
-  EXPIRADA: { nome: "Vencida", cor: "selo-erro" },
+  ABERTA: { nome: "Awaiting payment", cor: "selo-alerta" },
+  PENDENTE: { nome: "Processing", cor: "selo-info" },
+  PAGA: { nome: "Paid", cor: "selo-ok" },
+  CANCELADA: { nome: "Cancelled", cor: "selo-erro" },
+  EXPIRADA: { nome: "Expired", cor: "selo-erro" },
 };
 
 export default async function Cobrancas() {
@@ -32,39 +32,39 @@ export default async function Cobrancas() {
   return (
     <>
       <Cabecalho
-        sobre="Dinheiro"
-        titulo="Cobranças"
-        sub={checkout ? `Links de pagamento saindo pelo ${NOME_PROVEDOR[checkout.id]}. Pagou, o negócio fecha sozinho.` : "Ligue um checkout para gerar links de pagamento."}
+        sobre="Billing"
+        titulo="Payments"
+        sub={checkout ? `GCash payment links. Verify transfers manually before confirming payment.` : "Configure GCash to create payment links."}
         acoes={
           checkout ? (
-            <Gaveta rotulo="Novo link" titulo="Novo link de pagamento" descricao={`Sai pelo ${NOME_PROVEDOR[checkout.id]}.`}>
+            <Gaveta rotulo="New link" titulo="New payment link" descricao={`Payment method: GCash.`}>
               <Form acao={novaCobranca} fecharAoSalvar className="flex flex-col gap-4">
-                <Campo rotulo="O que está cobrando">
-                  <input name="titulo" className="campo" placeholder="Site profissional + domínio" required />
+                <Campo rotulo="Payment title">
+                  <input name="titulo" className="campo" placeholder="Business website + domain" required />
                 </Campo>
                 <div className="grid grid-cols-2 gap-3">
-                  <Campo rotulo="Valor">
-                    <input name="valor" className="campo num" inputMode="decimal" placeholder="497,00" required />
+                  <Campo rotulo="Amount (PHP)">
+                    <input name="valor" className="campo num" inputMode="decimal" placeholder="497.00" required />
                   </Campo>
-                  <Campo rotulo="Vale por (dias)">
+                  <Campo rotulo="Valid for (days)">
                     <input name="validade" type="number" min={1} max={90} defaultValue={7} className="campo num" />
                   </Campo>
                 </div>
-                <Campo rotulo="Nome do cliente">
+                <Campo rotulo="Customer name">
                   <input name="nomeCliente" className="campo" />
                 </Campo>
-                <Campo rotulo="E-mail do cliente" dica="Needed for Mercado Pago Pix; optional elsewhere.">
+                <Campo rotulo="Customer email" dica="Optional.">
                   <input name="email" type="email" className="campo" />
                 </Campo>
-                <Campo rotulo="Descrição">
+                <Campo rotulo="Description">
                   <textarea name="descricao" rows={3} className="campo" />
                 </Campo>
-                <Enviar className="btn btn-acao btn-lg">Gerar link</Enviar>
+                <Enviar className="btn btn-acao btn-lg">Create link</Enviar>
               </Form>
             </Gaveta>
           ) : (
             <Link href="/conexoes?g=checkout" className="btn btn-acao">
-              <Icone nome="conexoes" /> Ligar checkout
+              <Icone nome="conexoes" /> Configure GCash
             </Link>
           )
         }
@@ -72,19 +72,19 @@ export default async function Cobrancas() {
 
       <section className="escalonado mb-8 grid gap-4 sm:grid-cols-3">
         <div className="caixa hachura p-5">
-          <p className="rotulo">Recebido</p>
+          <p className="rotulo">Received</p>
           <p className="num mt-2 text-[30px] font-medium leading-none text-ok">{formatarCentavos(pagas._sum.valor ?? 0, checkout?.id)}</p>
-          <p className="mt-2 text-[13px] text-tinta-3">{pagas._count._all} {pagas._count._all === 1 ? "pagamento" : "pagamentos"}</p>
+          <p className="mt-2 text-[13px] text-tinta-3">{pagas._count._all} {pagas._count._all === 1 ? "payment" : "payments"}</p>
         </div>
         <div className="caixa hachura p-5">
-          <p className="rotulo">Em aberto</p>
+          <p className="rotulo">Outstanding</p>
           <p className="num mt-2 text-[30px] font-medium leading-none">{formatarCentavos(abertas._sum.valor ?? 0, checkout?.id)}</p>
-          <p className="mt-2 text-[13px] text-tinta-3">{abertas._count._all} {abertas._count._all === 1 ? "link no ar" : "links no ar"}</p>
+          <p className="mt-2 text-[13px] text-tinta-3">{abertas._count._all} {abertas._count._all === 1 ? "active link" : "active links"}</p>
         </div>
         <div className="caixa hachura p-5">
-          <p className="rotulo">Viram pagamento</p>
+          <p className="rotulo">Conversion rate</p>
           <p className="num mt-2 text-[30px] font-medium leading-none">{conversao}%</p>
-          <p className="mt-2 text-[13px] text-tinta-3">dos links criados</p>
+          <p className="mt-2 text-[13px] text-tinta-3">of created links</p>
         </div>
       </section>
 
@@ -99,20 +99,20 @@ export default async function Cobrancas() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold">{c.titulo}</p>
                   <p className="truncate text-[13px] text-tinta-3">
-                    {[c.nomeCliente, c.negocio?.nome, NOME_PROVEDOR[c.provedor], c.agenteNome && `por ${c.agenteNome}`, quando(c.criadoEm)].filter(Boolean).join(" · ")}
+                    {[c.nomeCliente, c.negocio?.nome, NOME_PROVEDOR[c.provedor], c.agenteNome && `by ${c.agenteNome}`, quando(c.criadoEm)].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <span className={`selo ${st.cor}`}>{st.nome}</span>
                 <span className="num w-[110px] text-right text-[17px] font-medium">{formatarCentavos(c.valor, c.provedor)}</span>
                 <div className="flex items-center gap-1.5">
-                  <Copiar texto={`${base}/pagar/${c.token}`} rotulo="Copiar link" />
+                  <Copiar texto={`${base}/pagar/${c.token}`} rotulo="Copy link" />
                   {aberta && (
                     <>
                       <form action={marcarPaga.bind(null, c.id)}>
-                        <button className="btn btn-fantasma btn-sm">Marcar paga</button>
+                        <button className="btn btn-fantasma btn-sm">Mark paid</button>
                       </form>
                       <form action={cancelarCobranca.bind(null, c.id)}>
-                        <button className="btn btn-fantasma btn-sm text-tinta-3">Cancelar</button>
+                        <button className="btn btn-fantasma btn-sm text-tinta-3">Cancel</button>
                       </form>
                     </>
                   )}
@@ -122,7 +122,7 @@ export default async function Cobrancas() {
           })}
         </ul>
       ) : (
-        <Vazio icone="cobrancas" titulo="Nenhuma cobrança ainda" texto="Gere um link aqui ou dentro de um negócio. O cliente paga por Pix ou cartão, e a esteira fecha sozinha." />
+        <Vazio icone="cobrancas" titulo="No payments yet" texto="Create a GCash payment link here or from a business profile. Confirm the transfer manually in your GCash account." />
       )}
     </>
   );

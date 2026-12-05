@@ -62,13 +62,14 @@ export async function integracao(g: GrupoId, p: string): Promise<Valores | null>
 /** Provedor ativo e os valores dele; null quando nada está ligado. */
 export async function ativo(g: GrupoId): Promise<{ id: string; valores: Valores } | null> {
   const padrao = GRUPOS.find((x) => x.id === g)!.multiplo ? (g === "whatsapp" && process.env.WHATSAPP_TOKEN ? "baileys" : g === "checkout" ? "gcash_manual" : null) : GRUPOS.find((x) => x.id === g)!.provedores[0].id;
-  const id = (await lerBruto(`ativo.${g}`)) ?? padrao;
+  const id = g === "checkout" ? "gcash_manual" : (await lerBruto(`ativo.${g}`)) ?? padrao;
   if (!id) return null;
   const valores = await integracao(g, id);
   return valores ? { id, valores } : null;
 }
 
 export async function definirAtivo(g: GrupoId, p: string | null) {
+  if (g === "checkout" && p !== null && p !== "gcash_manual") throw new Error("Only GCash is supported.");
   if (p === null) await db.config.deleteMany({ where: { chave: `ativo.${g}` } });
   else await gravar(`ativo.${g}`, p);
 }

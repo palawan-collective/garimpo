@@ -1,15 +1,3 @@
-# Payments: GCash QR (Philippines)
+# GCash payments
 
-This fork adds **GCash QR (manual)** as a checkout. No gateway account, API key, or approval is needed — it works with a personal GCash account. The upstream Brazilian providers (Pix, Mercado Pago, Asaas, Stripe) are untouched.
-
-## Setup
-
-1. The QR image is already built in and the checkout is active by default. Every new payment link shows the QR and the amount in pesos (₱) with no setup.
-2. Optional: in **Conexões → Checkout → GCash QR (manual)**, add your full GCash number and account name to show a copy-and-send option next to the QR.
-4. The buyer scans the QR or sends money to the number, then messages you the receipt. You click **Marcar paga** in **Cobranças**, which closes the linked deal and emails you — the same as any other provider.
-
-## Notes
-
-- Nothing is confirmed automatically. Always check your GCash app before marking a charge paid.
-- Prices stay as integers in the database; with this provider they are Philippine centavos. No database migration is needed.
-- Keep QR images on a public https URL you control. Never put account keys or secrets in `.env` or in the repository.
+GCash is the only selectable checkout for new payments. No recipient is configured by default. The public payment page shows a non-scannable placeholder until the administrator sets a QR image URL under Integrations → Checkout → GCash QR (manual). Enter your account name and number there as appropriate. Verify transfers independently in your GCash account before clicking Mark paid. Existing provider records are retained for compatibility. Amounts for GCash are PHP centavos. No live QR image should be committed to the repository.

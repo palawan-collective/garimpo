@@ -11,7 +11,7 @@ import { db } from "@/lib/db";
 import { formatarCentavos } from "@/lib/etapas";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Pagamento", robots: { index: false } };
+export const metadata = { title: "Payment", robots: { index: false } };
 
 export default async function Pagar({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ payment_id?: string; collection_id?: string }> }) {
   const { token } = await params;
@@ -35,7 +35,7 @@ export default async function Pagar({ params, searchParams }: { params: Promise<
       <main className="w-full max-w-[400px]">
         <div className="caixa overflow-hidden">
           <div className="border-b border-linha px-5 py-5">
-            <p className="text-[13px] text-tinta-3">{c.nomeCliente ? `Para ${c.nomeCliente}` : "Pagamento"}</p>
+            <p className="text-[13px] text-tinta-3">{c.nomeCliente ? `For ${c.nomeCliente}` : "Payment"}</p>
             <h1 className="mt-1 text-[20px] font-semibold leading-snug">{c.titulo}</h1>
             {c.descricao && <p className="mt-1.5 whitespace-pre-line text-[14px] text-tinta-2">{c.descricao}</p>}
             <p className="num mt-4 text-[34px] font-medium leading-none">{formatarCentavos(c.valor, c.provedor)}</p>
@@ -43,11 +43,11 @@ export default async function Pagar({ params, searchParams }: { params: Promise<
           <div className="px-5 py-5">
             {c.status === "PAGA" ? (
               <div className="text-center">
-                <p className="text-[18px] font-semibold text-ok">Pagamento confirmado</p>
-                <p className="mt-1 text-[14px] text-tinta-3">Obrigado! Pode fechar esta página.</p>
+                <p className="text-[18px] font-semibold text-ok">Payment confirmed</p>
+                <p className="mt-1 text-[14px] text-tinta-3">Thank you! You may close this page.</p>
               </div>
             ) : c.status === "CANCELADA" || vencida ? (
-              <p className="text-center text-[15px] text-tinta-2">Este link {vencida ? "venceu" : "foi cancelado"}. Peça um novo para quem enviou.</p>
+              <p className="text-center text-[15px] text-tinta-2">This link {vencida ? "has expired" : "was cancelled"}. Ask the sender for a new link.</p>
             ) : c.provedor === "mercadopago" ? (
               <div className="flex flex-col gap-3">
                 <PixMercadoPago token={c.token} email={c.email} />
@@ -59,9 +59,14 @@ export default async function Pagar({ params, searchParams }: { params: Promise<
               </div>
             ) : c.provedor === "gcash_manual" ? (
               <div className="flex flex-col items-center gap-3 text-center">
-                {gcashQr && (
+                {gcashQr ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={gcashQr} alt="GCash QR code" width={220} height={220} className="rounded-lg border border-linha bg-white p-2" />
+                ) : (
+                  <div role="img" aria-label="GCash QR placeholder, not scannable" className="grid h-[220px] w-[220px] place-content-center rounded-lg border border-dashed border-linha bg-rebaixo p-5 text-center">
+                    <span className="text-[24px] font-semibold">GCash</span>
+                    <span className="mt-2 text-[13px] text-tinta-3">QR not configured</span>
+                  </div>
                 )}
                 {gcash?.numero && (
                   <div className="w-full">
@@ -70,7 +75,7 @@ export default async function Pagar({ params, searchParams }: { params: Promise<
                     <Copiar texto={gcash.numero} rotulo="Copy GCash number" className="btn btn-linha btn-sm mt-2" />
                   </div>
                 )}
-                <p className="text-[13px] text-tinta-3">Scan the QR or send the exact amount to the number above. Then message the sender your receipt. The seller confirms payment by hand.</p>
+                <p className="text-[13px] text-tinta-3">{gcashQr || gcash?.numero ? "Send the exact amount using the configured GCash details and share your receipt with the sender. Payment is confirmed manually." : "Payment details have not been configured. Do not send money; contact the sender."}</p>
               </div>
             ) : c.provedor === "pix_manual" && c.pixCopiaCola ? (
               <div className="flex flex-col items-center gap-3 text-center">
