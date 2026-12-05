@@ -10,7 +10,7 @@ import { Cabecalho, Campo, quando, Vazio } from "@/components/ui";
 import { db } from "@/lib/db";
 import { brl, NOME_MOTIVO, type Motivo } from "@/lib/etapas";
 
-export const metadata = { title: "Esteira" };
+export const metadata = { title: "Pipeline" };
 
 export default async function Esteira({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;
@@ -41,52 +41,52 @@ export default async function Esteira({ searchParams }: { searchParams: Promise<
     ultimo: n.eventos[0]?.texto ?? null,
     quando: quando(n.etapaEm ?? n.criadoEm),
     valor: n.valorFechado ? brl(n.valorFechado) : null,
-    alerta: n.etapa === "DESCARTADO" ? (NOME_MOTIVO[n.motivoDescarte as Motivo] ?? null) : !n.whatsapp ? "Sem WhatsApp cadastrado" : n.semWhatsapp ? "Número sem WhatsApp" : n.conversaPausada ? "Conversa parada" : null,
+    alerta: n.etapa === "DESCARTADO" ? (NOME_MOTIVO[n.motivoDescarte as Motivo] ?? null) : !n.whatsapp ? "No WhatsApp number recorded" : n.semWhatsapp ? "Number not on WhatsApp" : n.conversaPausada ? "Conversation paused" : null,
   }));
   return (
     <>
       <Cabecalho
-        sobre="Operação"
-        titulo="Esteira"
-        sub="Cada negócio anda sozinho quando ganha prévia, recebe mensagem ou responde. Arraste para mover à mão."
+        sobre="Operations"
+        titulo="Pipeline"
+        sub="Leads advance automatically when a preview is generated, a message is sent, or a reply arrives. Drag cards to move them manually."
         acoes={
           <>
             <form className="relative flex">
               <Icone nome="busca" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-3" />
-              <input name="q" defaultValue={q} placeholder="Buscar nome ou cidade" className="campo h-[38px] w-[220px] pl-9" />
+              <input name="q" defaultValue={q} placeholder="Search name or city" className="campo h-[38px] w-[220px] pl-9" />
             </form>
-            <Gaveta rotulo="Cadastrar" botao="btn btn-linha" titulo="Cadastrar negócio" descricao="Se já existir um com o mesmo WhatsApp, você cai nele em vez de duplicar.">
+            <Gaveta rotulo="Add business" botao="btn btn-linha" titulo="Add business" descricao="An existing business with the same WhatsApp number will be opened instead of creating a duplicate.">
               <Form acao={novoNegocio} className="flex flex-col gap-4">
-                <Campo rotulo="Nome do negócio">
+                <Campo rotulo="Business name">
                   <input name="nome" className="campo" required />
                 </Campo>
-                <Campo rotulo="WhatsApp" dica="DDD + número. Fora do Brasil, com + e o código do país.">
+                <Campo rotulo="WhatsApp" dica="Include the international country code, for example +63.">
                   <input name="whatsapp" className="campo num" inputMode="tel" />
                 </Campo>
                 <div className="grid grid-cols-2 gap-3">
-                  <Campo rotulo="Cidade">
+                  <Campo rotulo="City">
                     <CampoCidade />
                   </Campo>
-                  <Campo rotulo="Categoria">
+                  <Campo rotulo="Category">
                     <input name="categoria" className="campo" />
                   </Campo>
                 </div>
                 <Campo rotulo="Instagram">
                   <input name="instagram" className="campo" placeholder="@" />
                 </Campo>
-                <Campo rotulo="Observações">
+                <Campo rotulo="Notes">
                   <textarea name="observacoes" rows={3} className="campo" />
                 </Campo>
-                <Enviar className="btn btn-acao btn-lg">Cadastrar</Enviar>
+                <Enviar className="btn btn-acao btn-lg">Add business</Enviar>
               </Form>
             </Gaveta>
             <Link href="/rastro" className="btn btn-acao">
-              <Icone nome="rastro" /> Buscar no Maps
+              <Icone nome="rastro" /> Search Maps
             </Link>
           </>
         }
       />
-      {cartoes.length ? <Quadro cartoes={cartoes} /> : <Vazio icone="esteira" titulo={q ? "Nada com esse nome." : "A esteira está vazia."} texto="Busque negócios no Rastro, cadastre à mão ou mande um agente criar pela API (POST /api/v1/negocios)." acao={<Link href="/rastro" className="btn btn-acao btn-sm">Abrir o Rastro</Link>} />}
+      {cartoes.length ? <Quadro cartoes={cartoes} /> : <Vazio icone="esteira" titulo={q ? "No matching businesses." : "Your pipeline is empty."} texto="Search for businesses, add them manually, or create them through the API (POST /api/v1/negocios)." acao={<Link href="/rastro" className="btn btn-acao btn-sm">Open business search</Link>} />}
     </>
   );
 }

@@ -10,14 +10,14 @@ import { CampoCidade } from "@/components/campo-cidade";
 import { Mascote } from "@/components/mascote";
 import type { Lugar } from "@/lib/rastro";
 
-const SUGESTOES = ["barbearia", "clínica de estética", "pet shop", "dentista", "advogado", "nutricionista", "academia", "restaurante"];
+const SUGESTOES = ["barbershop", "beauty clinic", "pet shop", "dentist", "law firm", "nutritionist", "gym", "restaurant"];
 
 function Buscar() {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="btn btn-acao btn-lg h-12 shrink-0 px-6">
       <Search className="h-4 w-4" />
-      {pending ? "Garimpando…" : "Buscar"}
+      {pending ? "Searching…" : "Search"}
     </button>
   );
 }
@@ -30,8 +30,8 @@ function Carregando() {
       <div className="caixa hachura flex items-center gap-5 p-5">
         <Mascote tamanho={72} estado="working" />
         <div>
-          <p className="display text-[18px]">Garimpando no Google Maps…</p>
-          <p className="mt-1 text-[14px] text-tinta-3">O Rastro percorre o Maps como uma pessoa faria, um lugar por vez. Leva de 20 s a 1 min.</p>
+          <p className="display text-[18px]">Searching Google Maps…</p>
+          <p className="mt-1 text-[14px] text-tinta-3">Searching one business at a time. Results may take a moment.</p>
         </div>
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -59,22 +59,22 @@ export function BuscaRastro() {
         <div className="flex flex-col gap-2 md:flex-row md:items-center">
           <label className="flex min-w-0 flex-[1.4] items-center gap-3 rounded-xl px-4 hover:bg-rebaixo/50 focus-within:bg-rebaixo/50">
             <Search className="h-5 w-5 shrink-0 text-tinta-3" />
-            <input name="termo" required value={termo} onChange={(e) => setTermo(e.target.value)} placeholder={modo === "tipo" ? "O que procurar? barbearia, dentista…" : "Nome do negócio"} className="h-12 w-full bg-transparent text-[16px] outline-none placeholder:text-tinta-3" />
+            <input name="termo" required value={termo} onChange={(e) => setTermo(e.target.value)} placeholder={modo === "tipo" ? "What are you looking for? Dentist, cafe…" : "Business name"} className="h-12 w-full bg-transparent text-[16px] outline-none placeholder:text-tinta-3" />
           </label>
           <span className="hidden h-8 w-px bg-linha md:block" />
           <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-4 hover:bg-rebaixo/50 focus-within:bg-rebaixo/50">
             <MapPin className="h-5 w-5 shrink-0 text-tinta-3" />
-            <CampoCidade valor={cidade} aoMudar={setCidade} required placeholder="Cidade (todas do Brasil)" className="h-12 w-full bg-transparent text-[16px] outline-none placeholder:text-tinta-3" />
+            <CampoCidade valor={cidade} aoMudar={setCidade} required placeholder="City or municipality" className="h-12 w-full bg-transparent text-[16px] outline-none placeholder:text-tinta-3" />
           </label>
           <Buscar />
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <div className="inline-flex rounded-full border border-linha bg-superficie p-1 text-[13px] font-semibold" role="radiogroup" aria-label="Tipo de busca">
+        <div className="inline-flex rounded-full border border-linha bg-superficie p-1 text-[13px] font-semibold" role="radiogroup" aria-label="Search type">
           {(
             [
-              ["tipo", "Vários de um tipo"],
-              ["nome", "Um pelo nome"],
+              ["tipo", "By category"],
+              ["nome", "By business name"],
             ] as const
           ).map(([id, rotulo]) => (
             <button key={id} type="button" role="radio" aria-checked={modo === id} onClick={() => setModo(id)} className={`rounded-full px-3.5 py-1.5 transition-colors ${modo === id ? "bg-tinta text-fundo" : "text-tinta-3 hover:text-tinta"}`}>
@@ -94,12 +94,12 @@ export function BuscaRastro() {
               <span className={`absolute left-0 top-[2px] h-4 w-4 rounded-full shadow-sm transition-transform ${semSite ? "translate-x-[18px] bg-[var(--acao-texto)]" : "translate-x-[2px] bg-white"}`} />
             </span>
             <Globe className="h-3.5 w-3.5" />
-            Só sem site
+            Only without websites
           </button>
         )}
         {modo === "tipo" && (
           <div className="inline-flex items-center gap-1 text-[13px] text-tinta-3">
-            Trazer
+            Results
             {["3", "5", "10", "20"].map((n) => (
               <button key={n} type="button" onClick={() => setLimite(n)} className={`num h-7 min-w-7 rounded-full px-2 font-medium ${limite === n ? "bg-acao-suave text-acao" : "hover:bg-rebaixo"}`}>
                 {n}
@@ -122,7 +122,7 @@ export function BuscaRastro() {
       {estado?.lugares && estado.lugares.length > 0 && (
         <>
           <p className="mb-4 mt-10 text-[14px] text-tinta-3">
-            <b className="font-semibold text-tinta">{estado.lugares.length}</b> {estado.lugares.length === 1 ? "lugar encontrado" : "lugares encontrados"} · {estado.lugares.filter((l) => !l.site).length} sem site
+            <b className="font-semibold text-tinta">{estado.lugares.length}</b> {estado.lugares.length === 1 ? "business found" : "businesses found"} · {estado.lugares.filter((l) => !l.site).length} without websites
           </p>
           <ul className="escalonado grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {estado.lugares.map((l) => (
@@ -150,28 +150,28 @@ function Cartao({ lugar, cidade }: { lugar: Lugar & { jaTem: boolean }; cidade: 
         {lugar.nota !== null && (
           <span className="num inline-flex shrink-0 items-center gap-1 rounded-full bg-rebaixo px-2.5 py-1 text-[13px] font-medium">
             <Star className="h-3.5 w-3.5 fill-current text-alerta" />
-            {lugar.nota.toLocaleString("pt-BR")}
+            {lugar.nota.toLocaleString("en-PH")}
           </span>
         )}
       </div>
       {lugar.endereco && <p className="mt-3 line-clamp-2 text-[13px] text-tinta-2">{lugar.endereco}</p>}
       <div className="mt-4 flex flex-wrap gap-1.5">
-        {quente && <span className="selo selo-acao">alvo quente</span>}
+        {quente && <span className="selo selo-acao">High-priority lead</span>}
         <span className={`selo ${lugar.site ? "" : "selo-ok"}`}>
-          <Globe className="h-3 w-3" /> {lugar.site ? "tem site" : "sem site"}
+          <Globe className="h-3 w-3" /> {lugar.site ? "Has website" : "No website"}
         </span>
         <span className={`selo ${!lugar.telefone ? "selo-erro" : celular ? "" : "selo-alerta"}`}>
-          <Phone className="h-3 w-3" /> {!lugar.telefone ? "sem telefone" : celular ? "celular" : "fixo"}
+          <Phone className="h-3 w-3" /> {!lugar.telefone ? "No phone" : celular ? "Mobile" : "Landline"}
         </span>
       </div>
       <div className="mt-auto pt-5">
         {feito ? (
           <Link href={`/negocios/${feito.id}`} className="btn btn-linha w-full">
-            <Check className="h-4 w-4 text-ok" /> Na esteira · abrir
+            <Check className="h-4 w-4 text-ok" /> In pipeline · Open
           </Link>
         ) : lugar.jaTem ? (
           <span className="btn btn-linha w-full" aria-disabled="true">
-            Já está na esteira
+            Already in pipeline
           </span>
         ) : (
           <button
@@ -185,7 +185,7 @@ function Cartao({ lugar, cidade }: { lugar: Lugar & { jaTem: boolean }; cidade: 
               })
             }
           >
-            {rodando ? "Adicionando…" : "Pôr na esteira"}
+            {rodando ? "Adding…" : "Add to pipeline"}
           </button>
         )}
       </div>
