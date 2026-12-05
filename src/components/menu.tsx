@@ -76,7 +76,7 @@ export function Menu({
         <Mascote tamanho={mini ? 36 : 38} ladrilho />
         <span className={`menu-rotulo min-w-0 ${mini ? "hidden" : ""}`}>
           <span className="display block truncate text-[21px] leading-none tracking-[-0.035em]">{nomeSistema}</span>
-          <span className="mt-1 block text-[11px] font-medium text-tinta-3">Open-source prospecting</span>
+          <span className="mt-1 block text-[11px] font-medium text-tinta-3">Business prospecting</span>
         </span>
       </div>
 
@@ -301,14 +301,14 @@ function Navegacao({ grupos, ativo, caminho, mini }: { grupos: Grupo[]; ativo: (
                         <Icone nome={i.icone} className="h-[17px] w-[17px]" />
                       </span>
                       {!mini && <span className="flex-1 truncate">{i.nome}</span>}
-                      {!mini && i.href === "/pedagio" && pedagioPendente ? <Cancela /> : null}
+                      {!mini && false && pedagioPendente ? <Cancela /> : null}
                       {!!i.conta &&
                         (mini ? (
                           <span className="num absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-info px-1 text-[10px] text-white">{i.conta > 9 ? "9+" : i.conta}</span>
                         ) : (
                           <span className="num rounded-full bg-info px-1.5 text-[11px] leading-[18px] text-white">{i.conta > 99 ? "99+" : i.conta}</span>
                         ))}
-                      {mini && i.href === "/pedagio" && pedagioPendente ? <span className="pulso absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#e3ad35]" /> : null}
+                      {mini && false && pedagioPendente ? <span className="pulso absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#e3ad35]" /> : null}
                     </Link>
                     {mini && (
                       <span className="etiqueta pointer-events-none absolute left-[calc(100%+12px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-tinta px-2.5 py-1.5 text-[12px] font-semibold text-fundo opacity-0 shadow-[var(--sombra-alta)] group-hover/item:opacity-100">

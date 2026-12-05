@@ -49,7 +49,7 @@ export default async function LayoutPainel({ children }: { children: React.React
         { href: "/onboarding", nome: "Setup", icone: "conexoes" as const },
       ],
     },
-    { nome: "Community", itens: [{ href: "/pedagio", nome: "Community links", icone: "pedagio" as const }] },
+    { nome: "Help", itens: [{ href: "/pedagio", nome: "About & support", icone: "pedagio" as const }] },
   ];
   return (
     <div className="min-h-[100svh]">

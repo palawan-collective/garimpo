@@ -14,10 +14,10 @@ function imagemEntrada(): string | null {
 }
 
 const COLUNAS = [
-  { nome: "Encontrado", itens: ["Barbearia Navalha", "Studio Íris", "Pet Feliz"] },
-  { nome: "Prévia pronta", itens: ["Clínica Vitta", "Ateliê Jo"] },
-  { nome: "Respondeu", itens: ["Corte & Cia"] },
-  { nome: "Fechado", itens: ["Dr. Paulo Mendes"] },
+  { nome: "Found", itens: ["Island Barber", "Iris Studio", "Island Pets"] },
+  { nome: "Preview ready", itens: ["Vita Clinic", "Jo Studio"] },
+  { nome: "Replied", itens: ["Coastal Cuts"] },
+  { nome: "Closed", itens: ["Harbor Dental"] },
 ];
 
 /** Tela única de acesso: imagem (ou a esteira desenhada) de um lado, formulário do outro. */
@@ -38,32 +38,32 @@ export function TelaAcesso({ nomeSistema, titulo, sub, children }: { nomeSistema
               <div className="flex items-center gap-3 hachura rounded-2xl border border-linha/70 bg-superficie/85 p-3.5 shadow-[0_18px_40px_-18px_rgba(15,20,25,0.45)] backdrop-blur-md">
                 <LogoMarca id="whatsapp" tamanho={36} />
                 <div className="min-w-0 text-[13px] leading-tight">
-                  <p className="font-semibold text-tinta">Pet Feliz respondeu</p>
-                  <p className="truncate text-tinta-3">“Manda aí, tô curiosa”</p>
+                  <p className="font-semibold text-tinta">Island Pets replied</p>
+                  <p className="truncate text-tinta-3">“Please send me the preview”</p>
                 </div>
               </div>
               <div className="ml-10 flex items-center gap-3 hachura rounded-2xl border border-linha/70 bg-superficie/85 p-3.5 shadow-[0_18px_40px_-18px_rgba(15,20,25,0.45)] backdrop-blur-md">
-                <LogoMarca id="pix" tamanho={36} />
+                <LogoMarca id="gcash_manual" tamanho={36} />
                 <div className="min-w-0 text-[13px] leading-tight">
-                  <p className="font-semibold text-tinta">Pix recebido</p>
-                  <p className="num text-ok">+ R$ 497,00</p>
+                  <p className="font-semibold text-tinta">GCash payment received</p>
+                  <p className="num text-ok">+ ₱2,500.00</p>
                 </div>
               </div>
             </div>
             <div className="absolute inset-x-0 bottom-0 px-12 pb-11">
-              <p className="sobrelinha mb-3">Prospecção do começo ao fim</p>
-              <p className="display max-w-[16ch] text-[40px] leading-[1.02] text-tinta xl:text-[48px]">Do Google Maps ao Pix, sem planilha no meio.</p>
+              <p className="sobrelinha mb-3">From discovery to deal</p>
+              <p className="display max-w-[16ch] text-[40px] leading-[1.02] text-tinta xl:text-[48px]">Find prospects. Build relationships. Close deals.</p>
               <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                {["maps", "whatsapp", "mercadopago", "stripe", "pix", "meta", "supabase", "claude"].map((m) => (
+                {["maps", "whatsapp", "gcash_manual", "meta", "supabase", "claude"].map((m) => (
                   <LogoMarca key={m} id={m} tamanho={34} />
                 ))}
-                <span className="ml-1 text-[13px] text-tinta-2">e mais</span>
+                <span className="ml-1 text-[13px] text-tinta-2">and more</span>
               </div>
             </div>
           </>
         ) : (
           <div className="absolute inset-0 flex flex-col justify-between p-12">
-            <p className="display max-w-[16ch] text-[44px] leading-[1.02] xl:text-[56px]">Do Google Maps ao Pix, sem planilha no meio.</p>
+            <p className="display max-w-[16ch] text-[44px] leading-[1.02] xl:text-[56px]">Find prospects. Build relationships. Close deals.</p>
             <div className="grid grid-cols-4 gap-3" aria-hidden>
               {COLUNAS.map((c, i) => (
                 <div key={c.nome} className="flex flex-col gap-2">
@@ -76,7 +76,7 @@ export function TelaAcesso({ nomeSistema, titulo, sub, children }: { nomeSistema
                 </div>
               ))}
             </div>
-            <p className="text-[13px] text-tinta-3">Rastro · Prévias · Conversas · Checkout · Skills · Lista negra · API</p>
+            <p className="text-[13px] text-tinta-3">Business search · Website previews · Conversations · GCash · Agent skills · API</p>
           </div>
         )}
       </aside>
@@ -90,13 +90,7 @@ export function TelaAcesso({ nomeSistema, titulo, sub, children }: { nomeSistema
           {sub && <p className="mt-2 text-[14px] text-tinta-3">{sub}</p>}
           <div className="mt-7">{children}</div>
         </div>
-        <p className="text-center text-[12px] text-tinta-3">
-          Projeto aberto, grátis para sempre. O pedágio é seguir o{" "}
-          <a href="https://x.com/mongarde_" target="_blank" rel="noreferrer" className="link">
-            @mongarde_
-          </a>
-          .
-        </p>
+        <p className="text-center text-[12px] text-tinta-3">MerQato Digital · <a className="link" href="https://merqato.digital">merqato.digital</a></p>
       </main>
     </div>
   );

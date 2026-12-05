@@ -12,6 +12,6 @@ test("GCash manual details are trimmed and safe to display", () => {
   assert.deepEqual(gcashDetalhes({}), { numero: "", nome: "", qrUrl: "" });
 });
 
-test("default QR URL points at the hosted image", () => {
-  assert.match(GCASH_QR_URL, /^https:\/\/raw\.githubusercontent\.com\/palawan-collective\/garimpo\/main\/public\/gcash-qr\.jpeg$/);
+test("No default payment recipient is configured", () => {
+  assert.equal(GCASH_QR_URL, "");
 });

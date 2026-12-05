@@ -167,7 +167,7 @@ export async function salvarConversa(c: Partial<ConfigConversa>) {
 // ---------------------------------------------------------------- geral
 
 export type ConfigGeral = { nomeSistema: string; appUrl: string; validadePreviaDias: number };
-export const GERAL_PADRAO: ConfigGeral = { nomeSistema: "Garimpo", appUrl: "", validadePreviaDias: 30 };
+export const GERAL_PADRAO: ConfigGeral = { nomeSistema: "MerQato Prospector", appUrl: "", validadePreviaDias: 30 };
 export const configGeral = () => lerJson("geral", GERAL_PADRAO);
 export async function salvarGeral(c: Partial<ConfigGeral>) {
   await gravar("geral", JSON.stringify({ ...(await configGeral()), ...c }));

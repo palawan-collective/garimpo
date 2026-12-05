@@ -5,7 +5,7 @@ import "./globals.css";
 import { Tradutor } from "@/components/tradutor";
 
 export const metadata: Metadata = {
-  title: { default: "Palawan Prospector", template: "%s · Palawan Prospector" },
+  title: { default: "MerQato Prospector", template: "%s · MerQato Prospector" },
   description: "Find businesses, generate a preview site, message them on WhatsApp, and collect payment.",
   robots: { index: false, follow: false },
 };

@@ -52,6 +52,7 @@ export function Mascote({
   }, [estado, humor, seguir]);
 
   const miolo = <div ref={host} style={{ width: ladrilho ? tamanho * 0.86 : tamanho, aspectRatio: "1" }} aria-hidden />;
+  if (ladrilho) return <span className={`inline-grid shrink-0 place-items-center ${className}`} style={{width: tamanho, height: tamanho}}><img src="/simbolo.svg" alt="MerQato" width={tamanho} height={tamanho} /></span>;
   if (!ladrilho) return <span className={`inline-grid shrink-0 place-items-center ${className}`}>{miolo}</span>;
   return (
     <span
