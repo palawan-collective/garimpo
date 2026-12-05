@@ -11,20 +11,20 @@
  */
 
 export const VARIAVEIS = [
-  { id: "nome", rotulo: "Nome do negócio", exemplo: "Barbearia do Zé" },
-  { id: "cidade", rotulo: "Cidade", exemplo: "Campinas" },
-  { id: "categoria", rotulo: "Categoria", exemplo: "Barbearia" },
-  { id: "endereco", rotulo: "Endereço", exemplo: "Rua das Flores, 120 - Centro" },
-  { id: "telefone", rotulo: "Telefone legível", exemplo: "(19) 99876-5432" },
-  { id: "whatsapp_link", rotulo: "Link do WhatsApp", exemplo: "https://wa.me/5519998765432" },
-  { id: "nota", rotulo: "Nota no Google", exemplo: "4,9" },
-  { id: "avaliacoes", rotulo: "Nº de avaliações", exemplo: "312" },
-  { id: "maps_link", rotulo: "Link do Google Maps", exemplo: "https://maps.google.com/?cid=..." },
-  { id: "site", rotulo: "Site atual", exemplo: "https://..." },
-  { id: "instagram", rotulo: "Instagram", exemplo: "@barbeariadoze" },
-  { id: "foto", rotulo: "Foto (URL)", exemplo: "https://..." },
-  { id: "iniciais", rotulo: "Iniciais", exemplo: "BZ" },
-  { id: "ano", rotulo: "Ano atual", exemplo: String(new Date().getFullYear()) },
+  { id: "nome", rotulo: "Business name", exemplo: "Island Cafe" },
+  { id: "cidade", rotulo: "City", exemplo: "San Vicente" },
+  { id: "categoria", rotulo: "Category", exemplo: "Cafe" },
+  { id: "endereco", rotulo: "Address", exemplo: "Poblacion, San Vicente, Palawan" },
+  { id: "telefone", rotulo: "Phone number", exemplo: "+63 917 000 0000" },
+  { id: "whatsapp_link", rotulo: "WhatsApp link", exemplo: "https://wa.me/639170000000" },
+  { id: "nota", rotulo: "Google rating", exemplo: "4.9" },
+  { id: "avaliacoes", rotulo: "Review count", exemplo: "312" },
+  { id: "maps_link", rotulo: "Google Maps link", exemplo: "https://maps.google.com/?cid=..." },
+  { id: "site", rotulo: "Current website", exemplo: "https://..." },
+  { id: "instagram", rotulo: "Instagram", exemplo: "@examplecafe" },
+  { id: "foto", rotulo: "Photo URL", exemplo: "https://..." },
+  { id: "iniciais", rotulo: "Initials", exemplo: "BZ" },
+  { id: "ano", rotulo: "Current year", exemplo: String(new Date().getFullYear()) },
 ] as const;
 
 export type Troca = { de: string; para: string };
@@ -48,13 +48,13 @@ export function candidatos(html: string): Candidato[] {
     achados.push({ texto: t, onde, sugestao });
   };
   const titulo = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
-  if (titulo) add(limpar(titulo), "título da aba", "nome");
-  for (const m of html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)) add(limpar(m[1]), "título principal (h1)", "nome");
-  for (const m of [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].slice(0, 4)) add(limpar(m[1]), "subtítulo (h2)", null);
-  for (const m of html.matchAll(/https?:\/\/(?:api\.)?wa\.me\/[^\s"'<>]+|https?:\/\/api\.whatsapp\.com\/send[^\s"'<>]*/gi)) add(m[0], "link do WhatsApp", "whatsapp_link");
-  for (const m of html.matchAll(/https?:\/\/(?:www\.)?(?:google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+)[^\s"'<>]*/gi)) add(m[0], "link do mapa", "maps_link");
-  for (const m of html.matchAll(/\(?\b\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/g)) add(m[0], "telefone", "telefone");
-  for (const m of html.matchAll(/(?:Rua|Av\.|Avenida|Alameda|Travessa|Praça|Rodovia|R\.)\s[^<\n"]{4,80}/g)) add(limpar(m[0]), "endereço", "endereco");
+  if (titulo) add(limpar(titulo), "Page title", "nome");
+  for (const m of html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)) add(limpar(m[1]), "Main heading (h1)", "nome");
+  for (const m of [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].slice(0, 4)) add(limpar(m[1]), "Subheading (h2)", null);
+  for (const m of html.matchAll(/https?:\/\/(?:api\.)?wa\.me\/[^\s"'<>]+|https?:\/\/api\.whatsapp\.com\/send[^\s"'<>]*/gi)) add(m[0], "WhatsApp link", "whatsapp_link");
+  for (const m of html.matchAll(/https?:\/\/(?:www\.)?(?:google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+)[^\s"'<>]*/gi)) add(m[0], "Map link", "maps_link");
+  for (const m of html.matchAll(/\(?\b\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/g)) add(m[0], "Phone number", "telefone");
+  for (const m of html.matchAll(/(?:Rua|Av\.|Avenida|Alameda|Travessa|Praça|Rodovia|R\.)\s[^<\n"]{4,80}/g)) add(limpar(m[0]), "Address", "endereco");
   for (const m of html.matchAll(/@[a-z0-9_.]{3,30}\b/gi)) if (!/@(media|import|font-face|keyframes|supports|charset|page|layer|container|property)\b/i.test(m[0])) add(m[0], "instagram", "instagram");
   return achados.slice(0, 30);
 }
@@ -108,7 +108,7 @@ export function valoresDoNegocio(n: DadosNegocio): Record<string, string> {
     endereco: n.endereco ?? "",
     telefone: br ? `(${br[1]}) ${br[2]}-${br[3]}` : (n.telefone ?? ""),
     whatsapp_link: fone ? `https://wa.me/${fone}` : "",
-    nota: n.nota ? n.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "",
+    nota: n.nota ? n.nota.toLocaleString("en-PH", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "",
     avaliacoes: n.avaliacoes ? String(n.avaliacoes) : "",
     maps_link: n.linkMaps ?? "",
     site: n.site ?? "",
@@ -121,7 +121,7 @@ export function valoresDoNegocio(n: DadosNegocio): Record<string, string> {
 
 /** Modelo que vem de exemplo na instalação: uma página só, sem dependência externa. */
 export const MODELO_EXEMPLO = `<!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -153,16 +153,16 @@ export const MODELO_EXEMPLO = `<!doctype html>
 <main>
   <div class="topo"><span class="selo">{{iniciais}}</span><span class="categoria">{{categoria}} · {{cidade}}</span></div>
   <h1>{{nome}}</h1>
-  <p class="lead">Atendimento com hora marcada, sem fila e sem ligação: o cliente escolhe o horário pelo celular e recebe a confirmação no WhatsApp.</p>
-  <div class="nota"><b>{{nota}}</b> no Google · {{avaliacoes}} avaliações</div>
+  <p class="lead">Discover our business and get in touch to learn more about our services.</p>
+  <div class="nota"><b>{{nota}}</b> on Google · {{avaliacoes}} reviews</div>
   <div class="acoes">
-    <a class="btn btn-1" href="{{whatsapp_link}}">Chamar no WhatsApp</a>
-    <a class="btn btn-2" href="{{maps_link}}">Como chegar</a>
+    <a class="btn btn-1" href="{{whatsapp_link}}">Contact on WhatsApp</a>
+    <a class="btn btn-2" href="{{maps_link}}">Get directions</a>
   </div>
   <div class="grade">
-    <div class="bloco"><h2>Onde fica</h2><p>{{endereco}}</p></div>
-    <div class="bloco"><h2>Telefone</h2><p>{{telefone}}</p></div>
-    <div class="bloco"><h2>Horário</h2><p>Segunda a sábado, das 9h às 19h.</p></div>
+    <div class="bloco"><h2>Location</h2><p>{{endereco}}</p></div>
+    <div class="bloco"><h2>Phone</h2><p>{{telefone}}</p></div>
+    <div class="bloco"><h2>Opening hours</h2><p>Contact us for current opening hours.</p></div>
   </div>
   <footer>{{nome}} · {{cidade}} · {{ano}}</footer>
 </main>

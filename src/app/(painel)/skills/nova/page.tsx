@@ -2,35 +2,35 @@ import { salvarSkillPainel } from "@/acoes/material";
 import { Enviar, Form } from "@/components/cliente";
 import { Cabecalho, Campo } from "@/components/ui";
 
-export const metadata = { title: "Nova skill" };
+export const metadata = { title: "New skill" };
 
 const MODELO = `---
-name: minha-skill
-description: Quando o agente deve usar esta skill, numa frase.
+name: my-skill
+description: When the agent should use this skill, in one sentence.
 ---
 
-# Minha skill
+# My skill
 
-## O que fazer
+## What to do
 1. ...
 
-## O que nunca fazer
+## What to avoid
 - ...
 `;
 
 export default function NovaSkill() {
   return (
     <>
-      <Cabecalho titulo="Nova skill" voltar={{ href: "/skills", texto: "Skills" }} />
+      <Cabecalho titulo="New skill" voltar={{ href: "/skills", texto: "Skills" }} />
       <Form acao={salvarSkillPainel.bind(null, null)} className="caixa flex flex-col gap-3 p-5">
-        <Campo rotulo="Nome (vira o endereço)" dica="Ex.: abordagem-clinicas">
+        <Campo rotulo="Name (URL slug)" dica="Example: clinic-outreach">
           <input name="slug" className="campo num" required />
         </Campo>
         <Campo rotulo="SKILL.md">
           <textarea name="conteudo" defaultValue={MODELO} rows={22} className="campo num text-[13px]" spellCheck={false} />
         </Campo>
         <div>
-          <Enviar>Criar skill</Enviar>
+          <Enviar>Create skill</Enviar>
         </div>
       </Form>
     </>

@@ -11,11 +11,11 @@ import { Icone } from "@/components/icones";
 import { Avatar, Campo, dataHora, quando, SeloEtapa } from "@/components/ui";
 import { ativo, enderecoPublico } from "@/lib/config";
 import { db } from "@/lib/db";
-import { AGENTES, brl, ETAPAS, MOTIVOS, NOME_ETAPA, NOME_MOTIVO, ordemEtapa, type Etapa, type Motivo } from "@/lib/etapas";
+import { AGENTES, brl, formatarCentavos, ETAPAS, MOTIVOS, NOME_ETAPA, NOME_MOTIVO, ordemEtapa, type Etapa, type Motivo } from "@/lib/etapas";
 import { marcacoes, VARIAVEIS } from "@/lib/modelos";
 import { numeroLegivel } from "@/lib/telefone";
 
-export const metadata = { title: "Negócio" };
+export const metadata = { title: "Business profile" };
 
 export default async function Negocio({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -38,7 +38,7 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
   return (
     <>
       <Link href="/esteira" className="mb-5 inline-flex items-center gap-1 text-[13px] font-medium text-tinta-3 hover:text-tinta">
-        ← Esteira
+        ← Pipeline
       </Link>
 
       {/* topo */}
@@ -61,7 +61,7 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
               {n.nota !== null && (
                 <span className="num inline-flex items-center gap-1 text-tinta-2">
                   <Star className="h-3.5 w-3.5 fill-current text-alerta" />
-                  {n.nota.toLocaleString("pt-BR")}
+                  {n.nota.toLocaleString("en-PH")}
                   {n.avaliacoes ? <span className="text-tinta-3">({n.avaliacoes})</span> : null}
                 </span>
               )}
@@ -71,35 +71,35 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={`/conversas?n=${n.id}`} className="btn btn-acao">
-              <Icone nome="conversas" /> Conversar
+              <Icone nome="conversas" /> Open conversation
             </Link>
-            <Gaveta rotulo="Gerar prévia" icone="previas" botao="btn btn-linha" titulo="Gerar prévia" descricao="Os dados do negócio entram sozinhos. Campos próprios do modelo aparecem abaixo.">
+            <Gaveta rotulo="Generate preview" icone="previas" botao="btn btn-linha" titulo="Generate preview" descricao="Business details are filled automatically. Custom template fields appear below.">
               <Form acao={criarPrevia.bind(null, n.id)} fecharAoSalvar>
                 <CamposPrevia modelos={listaModelos} />
               </Form>
             </Gaveta>
-            <Gaveta rotulo="Cobrar" icone="cobrar" botao="btn btn-linha" titulo={`Cobrar ${n.nome}`} descricao={checkout ? "O link sai pelo checkout ligado." : "Ligue um checkout em Conexões antes."}>
+            <Gaveta rotulo="Request payment" icone="cobrar" botao="btn btn-linha" titulo={`Request payment from ${n.nome}`} descricao={checkout ? "The payment link uses GCash." : "Configure GCash in Integrations first."}>
               <Form acao={novaCobranca} fecharAoSalvar className="flex flex-col gap-4">
                 <input type="hidden" name="negocioId" value={n.id} />
                 <input type="hidden" name="nomeCliente" value={n.nome} />
-                <Campo rotulo="O que está cobrando">
-                  <input name="titulo" className="campo" placeholder="Site profissional + domínio" required />
+                <Campo rotulo="Payment title">
+                  <input name="titulo" className="campo" placeholder="Business website + domain" required />
                 </Campo>
                 <div className="grid grid-cols-2 gap-3">
-                  <Campo rotulo="Valor (R$)">
-                    <input name="valor" className="campo num" inputMode="decimal" placeholder="497,00" required />
+                  <Campo rotulo="Amount (PHP)">
+                    <input name="valor" className="campo num" inputMode="decimal" placeholder="497.00" required />
                   </Campo>
-                  <Campo rotulo="Vale por (dias)">
+                  <Campo rotulo="Valid for (days)">
                     <input name="validade" type="number" min={1} max={90} defaultValue={7} className="campo num" />
                   </Campo>
                 </div>
-                <Campo rotulo="E-mail do cliente" dica="Opcional.">
+                <Campo rotulo="Customer email" dica="Optional.">
                   <input name="email" type="email" className="campo" />
                 </Campo>
-                <Enviar className="btn btn-acao btn-lg">Gerar link</Enviar>
+                <Enviar className="btn btn-acao btn-lg">Create payment link</Enviar>
               </Form>
             </Gaveta>
-            <Gaveta rotulo="Mover" icone="esteira" botao="btn btn-linha" titulo="Mover de etapa" descricao="Normalmente o negócio anda sozinho. Use para corrigir.">
+            <Gaveta rotulo="Move" icone="esteira" botao="btn btn-linha" titulo="Change pipeline stage" descricao="The pipeline advances automatically. Use this control to adjust the stage manually.">
               <Form acao={mudarEtapa.bind(null, n.id)} fecharAoSalvar className="flex flex-col gap-4">
                 <fieldset className="grid gap-2">
                   {ETAPAS.map((e) => (
@@ -113,7 +113,7 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
                   ))}
                 </fieldset>
                 <div className="grid grid-cols-2 gap-3">
-                  <Campo rotulo="Motivo (se descartar)">
+                  <Campo rotulo="Reason (if discarded)">
                     <select name="motivo" defaultValue={n.motivoDescarte ?? ""} className="campo">
                       <option value="">—</option>
                       {MOTIVOS.map((m) => (
@@ -123,17 +123,17 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
                       ))}
                     </select>
                   </Campo>
-                  <Campo rotulo="Valor (se fechado)">
-                    <input name="valor" className="campo num" placeholder="R$" inputMode="decimal" defaultValue={n.valorFechado ? (n.valorFechado / 100).toFixed(2).replace(".", ",") : ""} />
+                  <Campo rotulo="Deal amount (PHP)">
+                    <input name="valor" className="campo num" placeholder="₱" inputMode="decimal" defaultValue={n.valorFechado ? (n.valorFechado / 100).toFixed(2) : ""} />
                   </Campo>
                 </div>
-                <Enviar className="btn btn-acao btn-lg">Mover</Enviar>
+                <Enviar className="btn btn-acao btn-lg">Move</Enviar>
               </Form>
             </Gaveta>
           </div>
         </div>
         {/* trilho das etapas */}
-        <ol className="grid grid-cols-5 border-t border-linha" aria-label="Etapas">
+        <ol className="grid grid-cols-5 border-t border-linha" aria-label="Stages">
           {ETAPAS.filter((e) => e.id !== "DESCARTADO").map((e, i) => {
             const feita = n.etapa !== "DESCARTADO" && i <= etapaIdx;
             return (
@@ -152,9 +152,9 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
           {/* conversa resumida */}
           <section className="caixa overflow-hidden">
             <header className="flex items-center justify-between gap-3 border-b border-linha px-5 py-3.5">
-              <h2 className="text-[17px]">Conversa</h2>
+              <h2 className="text-[17px]">Conversation</h2>
               <Link href={`/conversas?n=${n.id}`} className="link text-[13px] font-semibold">
-                {mensagens.length ? `Abrir (${mensagens.length})` : "Começar"}
+                {mensagens.length ? `Open (${mensagens.length})` : "Start"}
               </Link>
             </header>
             <div className="flex flex-col gap-1.5 bg-rebaixo/40 px-5 py-4">
@@ -165,14 +165,14 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
                   </p>
                 ))
               ) : (
-                <p className="py-4 text-center text-[14px] text-tinta-3">Nenhuma mensagem ainda.</p>
+                <p className="py-4 text-center text-[14px] text-tinta-3">No messages yet.</p>
               )}
             </div>
           </section>
 
           {/* prévias */}
           <section>
-            <h2 className="mb-3 text-[17px]">Prévias</h2>
+            <h2 className="mb-3 text-[17px]">Website previews</h2>
             {n.previas.length ? (
               <ul className="escalonado grid gap-4 sm:grid-cols-2">
                 {n.previas.map((p) => {
@@ -181,30 +181,30 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
                   return (
                     <li key={p.id} className="caixa overflow-hidden">
                       <div className="relative h-[150px] overflow-hidden border-b border-linha bg-white">
-                        <iframe src={`/p/${p.slug}`} title={`Prévia ${p.modelo.nome}`} sandbox="" loading="lazy" tabIndex={-1} className="pointer-events-none absolute left-0 top-0 h-[600px] w-[1440px] origin-top-left scale-[0.25] border-0" />
+                        <iframe src={`/p/${p.slug}`} title={`Preview: ${p.modelo.nome}`} sandbox="" loading="lazy" tabIndex={-1} className="pointer-events-none absolute left-0 top-0 h-[600px] w-[1440px] origin-top-left scale-[0.25] border-0" />
                       </div>
                       <div className="p-4">
                         <div className="flex items-center justify-between gap-2">
                           <p className="truncate text-[14px] font-semibold">{p.modelo.nome}</p>
-                          <span className={`selo ${p.status === "APROVADA" ? "selo-ok" : p.status === "ENVIADA" ? "selo-info" : p.status === "DESCARTADA" || vencida ? "selo-erro" : ""}`}>{vencida ? "vencida" : p.status.toLowerCase()}</span>
+                          <span className={`selo ${p.status === "APROVADA" ? "selo-ok" : p.status === "ENVIADA" ? "selo-info" : p.status === "DESCARTADA" || vencida ? "selo-erro" : ""}`}>{vencida ? "Expired" : (({ APROVADA: "Approved", ENVIADA: "Sent", DESCARTADA: "Discarded", RASCUNHO: "Draft" } as Record<string,string>)[p.status] ?? p.status)}</span>
                         </div>
                         <p className="mt-1 text-[12px] text-tinta-3">
-                          {p.visitas} {p.visitas === 1 ? "visita" : "visitas"}
-                          {p.vistaEm && ` · última ${quando(p.vistaEm)}`}
+                          {p.visitas} {p.visitas === 1 ? "visit" : "visits"}
+                          {p.vistaEm && ` · last viewed ${quando(p.vistaEm)}`}
                         </p>
                         <div className="mt-3 flex flex-wrap gap-1.5">
                           <a href={`/p/${p.slug}`} target="_blank" rel="noreferrer" className="btn btn-linha btn-sm">
-                            <ExternalLink className="h-3.5 w-3.5" /> Abrir
+                            <ExternalLink className="h-3.5 w-3.5" /> Open
                           </a>
-                          <Copiar texto={link} rotulo="Copiar link" />
+                          <Copiar texto={link} rotulo="Copy link" />
                           {p.status === "RASCUNHO" && (
                             <form action={statusPrevia.bind(null, p.id, "ENVIADA")}>
-                              <button className="btn btn-fantasma btn-sm">Enviada</button>
+                              <button className="btn btn-fantasma btn-sm">Mark sent</button>
                             </form>
                           )}
                           {p.status !== "DESCARTADA" && (
                             <form action={statusPrevia.bind(null, p.id, "DESCARTADA")}>
-                              <button className="btn btn-fantasma btn-sm text-tinta-3">Descartar</button>
+                              <button className="btn btn-fantasma btn-sm text-tinta-3">Discard</button>
                             </form>
                           )}
                         </div>
@@ -214,17 +214,17 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
                 })}
               </ul>
             ) : (
-              <p className="caixa px-5 py-6 text-[14px] text-tinta-3">Nenhuma prévia. Use “Gerar prévia” lá em cima.</p>
+              <p className="caixa px-5 py-6 text-[14px] text-tinta-3">No previews yet. Select Generate preview above.</p>
             )}
           </section>
 
           {/* linha do tempo */}
           <section>
-            <h2 className="mb-3 text-[17px]">Linha do tempo</h2>
+            <h2 className="mb-3 text-[17px]">Activity timeline</h2>
             <div className="caixa p-5">
               <Form acao={anotar.bind(null, n.id)} limparAoSalvar className="mb-5 flex gap-2">
-                <input name="texto" className="campo" placeholder="Anotar algo sobre este negócio" />
-                <Enviar className="btn btn-linha">Anotar</Enviar>
+                <input name="texto" className="campo" placeholder="Add a note about this business" />
+                <Enviar className="btn btn-linha">Add note</Enviar>
               </Form>
               <ol className="relative ml-1.5 border-l border-linha">
                 {n.eventos.map((e) => (
@@ -243,13 +243,13 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
 
         <div className="flex min-w-0 flex-col gap-6">
           <section className="caixa p-5">
-            <h2 className="mb-4 text-[17px]">Contato</h2>
+            <h2 className="mb-4 text-[17px]">Contact</h2>
             <ul className="flex flex-col gap-3.5 text-[14px]">
               <li className="flex items-start gap-3">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-tinta-3" />
                 <span>
-                  <span className="num block">{n.whatsapp ? numeroLegivel(n.whatsapp) : "Sem WhatsApp"}</span>
-                  {n.semWhatsapp && <span className="text-[12px] text-erro">número sem WhatsApp</span>}
+                  <span className="num block">{n.whatsapp ? numeroLegivel(n.whatsapp) : "No WhatsApp"}</span>
+                  {n.semWhatsapp && <span className="text-[12px] text-erro">Number not on WhatsApp</span>}
                   {n.telefone && n.telefone !== n.whatsapp && <span className="block text-[12px] text-tinta-3">Maps: {n.telefone}</span>}
                 </span>
               </li>
@@ -272,7 +272,7 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
                     {n.site.replace(/^https?:\/\//, "")}
                   </a>
                 ) : (
-                  <span className="font-semibold text-ok">Sem site: oportunidade</span>
+                  <span className="font-semibold text-ok">No website: opportunity</span>
                 )}
               </li>
               {n.instagram && (
@@ -287,13 +287,13 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
 
           {n.cobrancas.length > 0 && (
             <section className="caixa overflow-hidden">
-              <h2 className="border-b border-linha px-5 py-3.5 text-[17px]">Cobranças</h2>
+              <h2 className="border-b border-linha px-5 py-3.5 text-[17px]">Payments</h2>
               <ul className="divide-y divide-linha">
                 {n.cobrancas.map((c) => (
                   <li key={c.id} className="flex items-center gap-3 px-5 py-3 text-[14px]">
                     <span className="min-w-0 flex-1 truncate">{c.titulo}</span>
-                    <span className="num">{brl(c.valor)}</span>
-                    <span className={`selo ${c.status === "PAGA" ? "selo-ok" : c.status === "CANCELADA" ? "selo-erro" : "selo-alerta"}`}>{c.status.toLowerCase()}</span>
+                    <span className="num">{formatarCentavos(c.valor, c.provedor)}</span>
+                    <span className={`selo ${c.status === "PAGA" ? "selo-ok" : c.status === "CANCELADA" ? "selo-erro" : "selo-alerta"}`}>{({ ABERTA: "Awaiting payment", PENDENTE: "Processing", PAGA: "Paid", CANCELADA: "Cancelled", EXPIRADA: "Expired" } as Record<string,string>)[c.status] ?? c.status}</span>
                     <Copiar texto={`${base}/pagar/${c.token}`} rotulo="Link" />
                   </li>
                 ))}
@@ -301,47 +301,47 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
             </section>
           )}
 
-          <Expansivel icone="usuario" titulo="Editar dados" resumo="Nome, WhatsApp, cidade, endereço, site">
+          <Expansivel icone="usuario" titulo="Edit business details" resumo="Name, WhatsApp, city, address, website">
             <Form acao={editarNegocio.bind(null, n.id)} fecharAoSalvar className="grid gap-3">
-              <Campo rotulo="Nome">
+              <Campo rotulo="Name">
                 <input name="nome" defaultValue={n.nome} className="campo" required />
               </Campo>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Campo rotulo="WhatsApp">
                   <input name="whatsapp" defaultValue={n.whatsapp ?? ""} className="campo num" />
                 </Campo>
-                <Campo rotulo="Cidade">
+                <Campo rotulo="City">
                   <CampoCidade valor={n.cidade ?? ""} />
                 </Campo>
-                <Campo rotulo="Categoria">
+                <Campo rotulo="Category">
                   <input name="categoria" defaultValue={n.categoria ?? ""} className="campo" />
                 </Campo>
                 <Campo rotulo="Instagram">
                   <input name="instagram" defaultValue={n.instagram ?? ""} className="campo" />
                 </Campo>
               </div>
-              <Campo rotulo="Endereço">
+              <Campo rotulo="Address">
                 <input name="endereco" defaultValue={n.endereco ?? ""} className="campo" />
               </Campo>
-              <Campo rotulo="Site">
+              <Campo rotulo="Website">
                 <input name="site" defaultValue={n.site ?? ""} className="campo" />
               </Campo>
-              <Campo rotulo="Observações">
+              <Campo rotulo="Notes">
                 <textarea name="observacoes" defaultValue={n.observacoes ?? ""} rows={3} className="campo" />
               </Campo>
               <div>
-                <Enviar>Salvar</Enviar>
+                <Enviar>Save</Enviar>
               </div>
             </Form>
           </Expansivel>
 
-          <Expansivel icone="escudo" titulo="Zona de perigo" resumo="Apagar o negócio e tudo dele" acao="Abrir">
+          <Expansivel icone="escudo" titulo="Danger zone" resumo="Delete this business and its records" acao="Open">
             <form action={apagarNegocio.bind(null, n.id)}>
-              <Confirmar texto="Apagar de vez? Clique de novo">Apagar negócio</Confirmar>
+              <Confirmar texto="Permanently delete? Click again to confirm">Delete business</Confirmar>
             </form>
           </Expansivel>
           <p className="text-[12px] text-tinta-3">
-            Origem: {n.origem} · criado {dataHora(n.criadoEm)}
+            Source: {n.origem} · created {dataHora(n.criadoEm)}
           </p>
         </div>
       </div>
