@@ -1,17 +1,8 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import type { ReactNode } from "react";
 
 import { LogoMarca } from "@/components/marcas";
 import { Mascote } from "@/components/mascote";
 
-/** Imagem da tela de entrada: coloque public/entrada.jpg (ou .png/.webp). */
-function imagemEntrada(): string | null {
-  for (const ext of ["jpg", "jpeg", "png", "webp"]) {
-    if (existsSync(path.join(process.cwd(), "public", `entrada.${ext}`))) return `/entrada.${ext}`;
-  }
-  return null;
-}
 
 const COLUNAS = [
   { nome: "Found", itens: ["Island Barber", "Iris Studio", "Island Pets"] },
@@ -22,7 +13,7 @@ const COLUNAS = [
 
 /** Tela única de acesso: imagem (ou a esteira desenhada) de um lado, formulário do outro. */
 export function TelaAcesso({ nomeSistema, titulo, sub, children }: { nomeSistema: string; titulo: string; sub?: ReactNode; children: ReactNode }) {
-  const img = imagemEntrada();
+  const img = "/prospector-cover.svg";
   return (
     <div className="grid min-h-[100svh] lg:grid-cols-[minmax(0,1.15fr)_minmax(420px,0.85fr)]">
       <aside className="relative hidden overflow-hidden border-r border-linha bg-rebaixo lg:block">

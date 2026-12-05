@@ -8,28 +8,28 @@ import { instalado } from "@/lib/config";
 import { ehSqlite } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Instalar" };
+export const metadata = { title: "Setup" };
 
 export default async function Instalar() {
   if (await instalado()) redirect("/entrar");
   return (
-    <TelaAcesso nomeSistema="Garimpo" titulo="Vamos instalar" sub={<>Primeiro, a sua conta. Depois você liga checkout, WhatsApp, Rastro e e-mail, um por vez, e pode pular qualquer um.</>}>
+    <TelaAcesso nomeSistema="MerQato Prospector" titulo="Create your account" sub={<>Create your administrator account. Connect GCash, WhatsApp, business search and email later in Settings.</>}>
       <Form acao={instalar} className="flex flex-col gap-4">
-        <Campo rotulo="Seu nome">
+        <Campo rotulo="Your name">
           <input name="nome" className="campo" autoComplete="name" required />
         </Campo>
-        <Campo rotulo="E-mail de acesso">
+        <Campo rotulo="Login email">
           <input name="email" type="email" className="campo" autoComplete="email" required />
         </Campo>
-        <Campo rotulo="Senha" dica="8 caracteres ou mais.">
+        <Campo rotulo="Password" dica="At least 8 characters.">
           <input name="senha" type="password" className="campo" autoComplete="new-password" minLength={8} required />
         </Campo>
-        <Campo rotulo="Nome do sistema" dica="Aparece no menu e nos e-mails. Pode trocar depois.">
-          <input name="sistema" className="campo" placeholder="Garimpo" maxLength={40} />
+        <Campo rotulo="Product name" dica="Shown in the menu and emails. You can change it later.">
+          <input name="sistema" className="campo" defaultValue="MerQato Prospector" maxLength={40} />
         </Campo>
-        <Enviar className="btn btn-acao btn-lg mt-2">Criar conta e continuar</Enviar>
+        <Enviar className="btn btn-acao btn-lg mt-2">Create account and continue</Enviar>
         <p className="text-[13px] text-tinta-3">
-          Banco em uso: {ehSqlite() ? "SQLite local (pasta dados/)." : "Postgres (DATABASE_URL)."} Para trocar, veja o README.
+          Database: {ehSqlite() ? "Local SQLite." : "Postgres (DATABASE_URL)."} See the README to change database settings.
         </p>
       </Form>
     </TelaAcesso>
