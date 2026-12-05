@@ -49,8 +49,8 @@ export const GRUPOS: Grupo[] = [
         nome: "GCash QR (manual)",
         resumo: "Show your GCash QR code and number on the payment link. Verify each transfer in your GCash account before marking it paid.",
         campos: [
-          { id: "numero", rotulo: "GCash number", exemplo: "09171234567" },
-          { id: "nome", rotulo: "Account name", exemplo: "Juan Dela Cruz" },
+          { id: "numero", rotulo: "GCash number", exemplo: "09XX XXX XXXX", opcional: true },
+          { id: "nome", rotulo: "Account name", exemplo: "Account holder", opcional: true },
           { id: "qrUrl", rotulo: "QR code image URL", tipo: "url", opcional: true, dica: "Add your own QR image URL here. Leave blank to show a non-payable placeholder." },
         ],
       },

@@ -9,12 +9,13 @@ import { clienteDe } from "@/lib/whatsapp";
 /** Confere se as chaves salvas funcionam, sem cobrar nem enviar nada para cliente. */
 export async function testarIntegracao(g: GrupoId, p: string, emailDoUsuario: string): Promise<{ ok: boolean; mensagem: string }> {
   const v = await integracao(g, p);
-  if (!v) return { ok: false, mensagem: "Salve as chaves antes de testar." };
+  if (!v) return { ok: false, mensagem: "Save configuration before testing." };
   const pedir = async (url: string, headers: Record<string, string>) => {
     const r = await fetch(url, { headers, signal: AbortSignal.timeout(10_000), cache: "no-store" });
     return { ok: r.ok, status: r.status, dados: (await r.json().catch(() => ({}))) as Record<string, unknown> };
   };
   try {
+    if (g === "checkout" && p === "gcash_manual") return { ok: true, mensagem: v.qrUrl || v.numero ? "GCash details saved. Verify the recipient before accepting payments." : "Placeholder mode: no payment details configured." };
     if (g === "checkout" && p === "mercadopago") {
       const r = await pedir("https://api.mercadopago.com/users/me", { authorization: `Bearer ${v.accessToken}` });
       return r.ok ? { ok: true, mensagem: `Conectado à conta ${r.dados.nickname ?? r.dados.email ?? ""}.` } : { ok: false, mensagem: `O Mercado Pago recusou o token (${r.status}).` };
@@ -45,5 +46,5 @@ export async function testarIntegracao(g: GrupoId, p: string, emailDoUsuario: st
   } catch (e) {
     return { ok: false, mensagem: e instanceof Error ? e.message : String(e) };
   }
-  return { ok: false, mensagem: "Sem teste para este provedor." };
+  return { ok: false, mensagem: "No test is available for this provider." };
 }

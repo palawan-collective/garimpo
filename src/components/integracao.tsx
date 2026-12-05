@@ -26,7 +26,7 @@ export function Integracao({ grupoId, resumo, escolhido, hrefDe, proximo, webhoo
 
   return (
     <div className="flex flex-col gap-6">
-      {g.multiplo && (
+      {g.multiplo && g.provedores.length > 1 && (
         <div role="tablist" aria-label={g.pergunta} className="escalonado grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {g.provedores.map((p) => {
             const sel = p.id === atual.id;
@@ -44,10 +44,10 @@ export function Integracao({ grupoId, resumo, escolhido, hrefDe, proximo, webhoo
                   <SiglaProvedor id={p.id} tamanho={36} />
                   {emUso ? (
                     <span className="selo selo-ok">
-                      <Check className="h-3 w-3" /> em uso
+                      <Check className="h-3 w-3" /> In use
                     </span>
                   ) : resumo.provedores[p.id] ? (
-                    <span className="selo">salvo</span>
+                    <span className="selo">Saved</span>
                   ) : null}
                 </span>
                 <span>
@@ -66,19 +66,19 @@ export function Integracao({ grupoId, resumo, escolhido, hrefDe, proximo, webhoo
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-[20px]">{atual.nome}</h3>
-              {ligado ? <span className="selo selo-ok">ligado</span> : salvo ? <span className="selo">salvo, não está em uso</span> : <span className="selo selo-alerta">não configurado</span>}
+              {ligado ? <span className="selo selo-ok">Enabled</span> : salvo ? <span className="selo">Saved, not enabled</span> : <span className="selo selo-alerta">Not configured</span>}
             </div>
             <p className="mt-1 max-w-[70ch] text-[14px] text-tinta-3">{atual.resumo}</p>
             {atual.ondePegar && (
               <a href={atual.ondePegar.link} target="_blank" rel="noreferrer" className="link mt-2 inline-flex items-center gap-1 text-[13px]">
-                Onde pegar: {atual.ondePegar.texto} <ExternalLink className="h-3 w-3" />
+                Where to get it: {atual.ondePegar.texto} <ExternalLink className="h-3 w-3" />
               </a>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
             {salvo && !ligado && (
               <form action={ativarConexao.bind(null, grupoId, atual.id)}>
-                <button className="btn btn-acao btn-sm">Usar este</button>
+                <button className="btn btn-acao btn-sm">Enable</button>
               </form>
             )}
             {salvo && <BotaoTestar grupo={grupoId} provedor={atual.id} />}
@@ -90,7 +90,7 @@ export function Integracao({ grupoId, resumo, escolhido, hrefDe, proximo, webhoo
             {atual.campos.map((c) => (
               <div key={c.id} className="min-w-0">
                 <dt className="text-[12px] text-tinta-3">{c.rotulo}</dt>
-                <dd className={`truncate text-[14px] ${c.secreto ? "num" : ""}`}>{salvo[c.id]?.preenchido ? salvo[c.id].mostra : <span className="text-tinta-3">—</span>}</dd>
+                <dd className={`truncate text-[14px] ${c.secreto ? "num" : ""}`}>{salvo[c.id]?.preenchido ? (c.id === "qrUrl" && salvo[c.id].mostra.startsWith("data:") ? "Uploaded image" : salvo[c.id].mostra) : <span className="text-tinta-3">—</span>}</dd>
               </div>
             ))}
           </dl>
@@ -113,9 +113,9 @@ export function Integracao({ grupoId, resumo, escolhido, hrefDe, proximo, webhoo
       <Expansivel
         key={atual.id}
         icone="cadeado"
-        titulo={salvo ? "Trocar as chaves" : `Configurar ${atual.nome}`}
-        resumo={salvo ? `${preenchidos.length} de ${atual.campos.length} campos preenchidos · cifrados no seu banco` : (() => { const n = atual.campos.filter((c) => !c.opcional).length; return `${n} ${n === 1 ? "campo obrigatório" : "campos obrigatórios"}`; })()}
-        acao={salvo ? "Editar" : "Configurar"}
+        titulo={salvo ? "Edit configuration" : `Configure ${atual.nome}`}
+        resumo={salvo ? `${preenchidos.length} de ${atual.campos.length} fields configured` : (() => { const n = atual.campos.filter((c) => !c.opcional).length; return `${n} ${n === 1 ? "required field" : "required fields"}`; })()}
+        acao={salvo ? "Edit" : "Configure"}
         aberto={aberto && !salvo}
       >
         <Form acao={salvarConexao.bind(null, grupoId, atual.id)}>
@@ -128,12 +128,12 @@ export function Integracao({ grupoId, resumo, escolhido, hrefDe, proximo, webhoo
                   {c.rotulo}
                 </label>
               ) : (
-                <Campo key={c.id} rotulo={<>{c.rotulo}{c.opcional && <span className="font-normal text-tinta-3"> · opcional</span>}</>} dica={c.secreto && salvo?.[c.id]?.preenchido ? `Guardado (${salvo[c.id].mostra}). Vazio = manter.` : c.dica}>
+                <Campo key={c.id} rotulo={<>{c.rotulo}{c.opcional && <span className="font-normal text-tinta-3"> · optional</span>}</>} dica={c.secreto && salvo?.[c.id]?.preenchido ? `Saved (${salvo[c.id].mostra}). Leave blank to keep.` : c.dica}>
                   <input
                     name={c.id}
                     type={c.secreto ? "password" : c.tipo === "url" ? "url" : "text"}
                     className={`campo ${c.secreto ? "num text-[14px]" : ""}`}
-                    defaultValue={c.secreto ? "" : (salvo?.[c.id]?.mostra ?? "")}
+                    defaultValue={c.secreto || (c.id === "qrUrl" && salvo?.[c.id]?.mostra.startsWith("data:")) ? "" : (salvo?.[c.id]?.mostra ?? "")}
                     placeholder={c.secreto && salvo?.[c.id]?.preenchido ? salvo[c.id].mostra : c.exemplo}
                     autoComplete="off"
                     spellCheck={false}
@@ -142,16 +142,25 @@ export function Integracao({ grupoId, resumo, escolhido, hrefDe, proximo, webhoo
               ),
             )}
           </div>
+          {atual.id === "gcash_manual" && (
+            <div className="mt-5 flex flex-col gap-3">
+              {salvo?.qrUrl?.mostra ? <img src={salvo.qrUrl.mostra} alt="Configured GCash QR" width={180} height={180} className="rounded-lg border border-linha bg-white object-contain" /> : <div className="grid h-[180px] w-[180px] place-content-center rounded-lg border border-dashed border-linha text-center">GCash QR placeholder</div>}
+              <Campo rotulo="Upload GCash QR image" dica="PNG or JPEG, maximum 512 KB. A new upload replaces the previous image.">
+                <input type="file" name="gcashQrFile" accept="image/png,image/jpeg" className="campo" />
+              </Campo>
+              <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" name="removeGcashQr" /> Remove current QR image</label>
+            </div>
+          )}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <Enviar>{ligado ? "Salvar e testar" : "Salvar, ligar e testar"}</Enviar>
+            <Enviar>{ligado ? "Save and test" : "Save, enable and test"}</Enviar>
             {salvo && (
-              <span className="text-[13px] text-tinta-3">As chaves ficam cifradas (AES-256) no seu banco.</span>
+              <span className="text-[13px] text-tinta-3">Secret keys are encrypted in the database.</span>
             )}
           </div>
         </Form>
         {salvo && (
           <form action={removerConexao.bind(null, grupoId, atual.id)} className="mt-5 border-t border-linha pt-4">
-            <Confirmar>Apagar as chaves deste provedor</Confirmar>
+            <Confirmar>Remove provider configuration</Confirmar>
           </form>
         )}
       </Expansivel>

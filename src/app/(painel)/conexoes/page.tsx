@@ -7,7 +7,7 @@ import { GRUPOS, type GrupoId } from "@/lib/catalogo";
 import { resumoIntegracoes } from "@/lib/config";
 import { enderecosWebhook } from "@/lib/webhooks";
 
-export const metadata = { title: "Conexões" };
+export const metadata = { title: "Integrations" };
 
 const ICONE: Record<GrupoId, NomeIcone> = { checkout: "cartao", whatsapp: "mensagem", rastro: "rastro", email: "email" };
 
@@ -17,8 +17,8 @@ export default async function Conexoes({ searchParams }: { searchParams: Promise
   const [resumo, webhooks] = await Promise.all([resumoIntegracoes(), enderecosWebhook()]);
   return (
     <>
-      <Cabecalho sobre="Sistema" titulo="Conexões" sub="Suas contas de pagamento, WhatsApp, busca e e-mail. As chaves ficam cifradas no seu banco; a tela só mostra o final delas." />
-      <nav className="escalonado mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Grupos">
+      <Cabecalho sobre="Settings" titulo="Integrations" sub="Configure GCash, WhatsApp, business search and email. Secret keys are encrypted in your database." />
+      <nav className="escalonado mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Integration groups">
         {GRUPOS.map((x) => {
           const sel = x.id === grupoId;
           const emUso = resumo[x.id]?.ativo;
@@ -32,7 +32,7 @@ export default async function Conexoes({ searchParams }: { searchParams: Promise
                 <span className="display block text-[16px]">{x.nome}</span>
                 <span className={`flex items-center gap-1.5 truncate text-[12px] ${sel ? "text-fundo/70" : "text-tinta-3"}`}>
                   <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${emUso ? "bg-ok" : "bg-alerta"}`} />
-                  {nomeEmUso ?? "não ligado"}
+                  {nomeEmUso ?? "Not connected"}
                 </span>
               </span>
             </Link>
