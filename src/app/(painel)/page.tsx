@@ -12,11 +12,11 @@ import { AGENTES, brl } from "@/lib/etapas";
 import { numerosDaSemana } from "@/lib/negocios";
 import { exigirUsuario } from "@/lib/sessao";
 
-export const metadata = { title: "Visão geral" };
+export const metadata = { title: "Overview" };
 
 function saudacao() {
   const h = Number(new Intl.DateTimeFormat("en-PH", { hour: "numeric", hour12: false, timeZone: process.env.TZ_NEGOCIO || "Asia/Manila" }).format(new Date()));
-  return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
 export default async function VisaoGeral() {
@@ -35,20 +35,20 @@ export default async function VisaoGeral() {
   const faltando = (["checkout", "whatsapp", "rastro", "email"] as const).filter((g) => !resumo[g]?.ativo);
   const { atual: a, anterior: b } = n;
   const funil = [
-    { nome: "Encontrados", valor: a.encontrados, antes: b.encontrados },
-    { nome: "Com prévia", valor: a.previas, antes: b.previas },
-    { nome: "Contatados", valor: a.contatados, antes: b.contatados },
-    { nome: "Responderam", valor: a.responderam, antes: b.responderam },
-    { nome: "Fecharam", valor: a.fechados, antes: b.fechados },
+    { nome: "Found", valor: a.encontrados, antes: b.encontrados },
+    { nome: "Preview ready", valor: a.previas, antes: b.previas },
+    { nome: "Contacted", valor: a.contatados, antes: b.contatados },
+    { nome: "Replied", valor: a.responderam, antes: b.responderam },
+    { nome: "Closed", valor: a.fechados, antes: b.fechados },
   ];
   const topo = Math.max(1, ...funil.map((f) => f.valor));
   const primeiroNome = eu.nome.split(" ")[0];
 
   const acoes: { titulo: string; texto: string; href: string; icone: NomeIcone; destaque?: boolean }[] = [];
-  if (responderam.length) acoes.push({ titulo: `${responderam.length === 4 ? "4+" : responderam.length} ${responderam.length === 1 ? "pessoa respondeu" : "pessoas responderam"}`, texto: responderam.map((r) => r.nome).join(", "), href: `/conversas?f=responderam&n=${responderam[0].id}`, icone: "mensagem", destaque: true });
-  if (previasParadas.length) acoes.push({ titulo: `${previasParadas.length} ${previasParadas.length === 1 ? "prévia esperando" : "prévias esperando"} envio`, texto: previasParadas.map((r) => r.nome).join(", "), href: `/negocios/${previasParadas[0].id}`, icone: "previas" });
-  if (faltando.length) acoes.push({ titulo: `Falta ligar ${faltando.length === 1 ? "1 conexão" : `${faltando.length} conexões`}`, texto: faltando.map((g) => ({ checkout: "Checkout", whatsapp: "WhatsApp", rastro: "Rastro", email: "E-mail" })[g]).join(", "), href: "/onboarding", icone: "conexoes" });
-  acoes.push({ titulo: "Buscar negócios novos", texto: "Sem site e com nota boa costumam ser o melhor alvo.", href: "/rastro", icone: "rastro" });
+  if (responderam.length) acoes.push({ titulo: `${responderam.length === 4 ? "4+" : responderam.length} ${responderam.length === 1 ? "person replied" : "people replied"}`, texto: responderam.map((r) => r.nome).join(", "), href: `/conversas?f=responderam&n=${responderam[0].id}`, icone: "mensagem", destaque: true });
+  if (previasParadas.length) acoes.push({ titulo: `${previasParadas.length} ${previasParadas.length === 1 ? "preview awaiting" : "previews awaiting"} delivery`, texto: previasParadas.map((r) => r.nome).join(", "), href: `/negocios/${previasParadas[0].id}`, icone: "previas" });
+  if (faltando.length) acoes.push({ titulo: `Connect ${faltando.length === 1 ? "1 integration" : `${faltando.length} integrations`}`, texto: faltando.map((g) => ({ checkout: "Checkout", whatsapp: "WhatsApp", rastro: "Business search", email: "E-mail" })[g]).join(", "), href: "/onboarding", icone: "conexoes" });
+  acoes.push({ titulo: "Find new businesses", texto: "Well-rated businesses without a website are promising prospects.", href: "/rastro", icone: "rastro" });
 
   return (
     <>
@@ -68,11 +68,11 @@ export default async function VisaoGeral() {
           <p className="mt-3 text-[16px] text-tinta-3">
             {total ? (
               <>
-                Esta semana entraram <b className="font-semibold text-tinta">{a.encontrados}</b> negócios e {a.fechados ? <b className="font-semibold text-ok">{brl(a.receita)}</b> : "nenhum fechamento ainda"}
-                {a.fechados ? " fechados." : "."}
+                This week you found <b className="font-semibold text-tinta">{a.encontrados}</b> businesses and {a.fechados ? <b className="font-semibold text-ok">{brl(a.receita)}</b> : "no deals closed yet"}
+                {a.fechados ? " in closed deals." : "."}
               </>
             ) : (
-              "A esteira está vazia. Bora achar os primeiros negócios."
+              "Your pipeline is empty. Find your first prospects."
             )}
           </p>
         </div>
@@ -84,8 +84,8 @@ export default async function VisaoGeral() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section className="caixa hachura p-6 sm:p-7">
           <div className="mb-6 flex items-baseline justify-between gap-4">
-            <h2 className="text-[19px]">Funil da semana</h2>
-            <span className="text-[13px] text-tinta-3">últimos 7 dias</span>
+            <h2 className="text-[19px]">Weekly sales funnel</h2>
+            <span className="text-[13px] text-tinta-3">Last 7 days</span>
           </div>
           <ol className="flex flex-col gap-4">
             {funil.map((f, i) => {
@@ -110,11 +110,11 @@ export default async function VisaoGeral() {
           </ol>
           <div className="mt-7 grid grid-cols-2 gap-4 border-t border-linha pt-5">
             <div>
-              <p className="rotulo">Faturado na semana</p>
+              <p className="rotulo">Weekly revenue</p>
               <p className="num mt-1 text-[24px] font-medium">{brl(a.receita)}</p>
             </div>
             <div>
-              <p className="rotulo">Cobranças em aberto</p>
+              <p className="rotulo">Outstanding payments</p>
               <p className="num mt-1 text-[24px] font-medium">{brl(pendentes._sum.valor ?? 0)}</p>
               <p className="text-[12px] text-tinta-3">{pendentes._count._all} {pendentes._count._all === 1 ? "link" : "links"}</p>
             </div>
@@ -122,7 +122,7 @@ export default async function VisaoGeral() {
         </section>
 
         <section>
-          <h2 className="mb-4 text-[19px]">O que fazer agora</h2>
+          <h2 className="mb-4 text-[19px]">Next actions</h2>
           <ul className="escalonado flex flex-col gap-3">
             {acoes.map((x) => (
               <li key={x.titulo}>
@@ -143,7 +143,7 @@ export default async function VisaoGeral() {
       </div>
 
       <section className="mt-10">
-        <h2 className="mb-4 text-[19px]">Acontecendo</h2>
+        <h2 className="mb-4 text-[19px]">Recent activity</h2>
         {feed.length ? (
           <ol className="caixa escalonado divide-y divide-linha">
             {feed.map((e) => (
@@ -162,7 +162,7 @@ export default async function VisaoGeral() {
             ))}
           </ol>
         ) : (
-          <Vazio icone="atividade" titulo="Nada aconteceu ainda" texto="Tudo que você ou um agente fizer aparece aqui, em tempo real." acao={<Link href="/rastro" className="btn btn-acao">Abrir o Rastro</Link>} />
+          <Vazio icone="atividade" titulo="No activity yet" texto="Your activity and agent actions appear here in real time." acao={<Link href="/rastro" className="btn btn-acao">Open business search</Link>} />
         )}
       </section>
     </>

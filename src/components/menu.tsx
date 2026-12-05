@@ -76,7 +76,7 @@ export function Menu({
         <Mascote tamanho={mini ? 36 : 38} ladrilho />
         <span className={`menu-rotulo min-w-0 ${mini ? "hidden" : ""}`}>
           <span className="display block truncate text-[21px] leading-none tracking-[-0.035em]">{nomeSistema}</span>
-          <span className="mt-1 block text-[11px] font-medium text-tinta-3">prospecção aberta</span>
+          <span className="mt-1 block text-[11px] font-medium text-tinta-3">Open-source prospecting</span>
         </span>
       </div>
 
@@ -89,7 +89,7 @@ export function Menu({
           <>
             <Tema mini />
             <form action={sair}>
-              <button className="grid h-9 w-9 place-items-center rounded-[10px] text-tinta-3 hover:bg-rebaixo hover:text-tinta" aria-label="Sair" title="Sair">
+              <button className="grid h-9 w-9 place-items-center rounded-[10px] text-tinta-3 hover:bg-rebaixo hover:text-tinta" aria-label="Sign out" title="Sign out">
                 <LogOut className="h-4 w-4" />
               </button>
             </form>
@@ -103,7 +103,7 @@ export function Menu({
                 <span className="block truncate text-[11px] text-tinta-3">{email}</span>
               </span>
               <form action={sair}>
-                <button className="grid h-8 w-8 place-items-center rounded-lg text-tinta-3 hover:bg-rebaixo hover:text-tinta" aria-label="Sair" title="Sair">
+                <button className="grid h-8 w-8 place-items-center rounded-lg text-tinta-3 hover:bg-rebaixo hover:text-tinta" aria-label="Sign out" title="Sign out">
                   <LogOut className="h-4 w-4" />
                 </button>
               </form>
@@ -128,8 +128,8 @@ export function Menu({
         {/* puxador no meio da borda */}
         <button
           onClick={alternar}
-          aria-label={recolhido ? "Abrir o menu" : "Recolher o menu"}
-          title={`${recolhido ? "Abrir" : "Recolher"} o menu (⌘B)`}
+          aria-label={recolhido ? "Expand menu" : "Collapse menu"}
+          title={`${recolhido ? "Expand" : "Collapse"} menu (⌘B)`}
           className="group absolute -right-[13px] top-1/2 z-10 grid h-[26px] w-[26px] -translate-y-1/2 place-items-center rounded-full border border-linha-forte bg-superficie text-tinta-2 shadow-[var(--sombra-alta)] transition-[transform,background-color,color] duration-200 hover:scale-110 hover:bg-tinta hover:text-fundo"
         >
           <ChevronLeft className={`h-3.5 w-3.5 transition-transform duration-300 ${recolhido ? "rotate-180" : ""}`} strokeWidth={2.5} />
@@ -147,7 +147,7 @@ export function Menu({
       </div>
       {aberto && (
         <div className="fixed inset-0 z-40 lg:hidden" id="menu-movel">
-          <button className="fundo-entra absolute inset-0 bg-black/30" aria-label="Fechar menu" onClick={() => setAberto(false)} />
+          <button className="fundo-entra absolute inset-0 bg-black/30" aria-label="Close menu" onClick={() => setAberto(false)} />
           <aside className="gaveta-esquerda absolute inset-y-0 left-0 isolate flex w-[min(86vw,300px)] flex-col overflow-hidden border-r border-linha">{conteudo(false)}</aside>
         </div>
       )}
@@ -160,21 +160,21 @@ function StatusCard({ conexoes }: { conexoes: StatusConexoes }) {
   const itens: { id: keyof StatusConexoes; nome: string }[] = [
     { id: "checkout", nome: "Checkout" },
     { id: "whatsapp", nome: "WhatsApp" },
-    { id: "rastro", nome: "Rastro" },
-    { id: "email", nome: "E-mail" },
+    { id: "rastro", nome: "Search" },
+    { id: "email", nome: "Email" },
   ];
   const ligadas = itens.filter((i) => conexoes[i.id]).length;
   return (
     <Link href="/conexoes" className="caixa-viva mx-3 mb-1 block rounded-[14px] border border-linha bg-superficie/70 px-3 py-2.5 shadow-[var(--sombra)] backdrop-blur-sm">
       <span className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.08em] text-tinta-3">
-        Conexões
+        Integrations
         <span className="num normal-case tracking-normal text-tinta-2">
           {ligadas}/{itens.length}
         </span>
       </span>
       <span className="mt-2 grid grid-cols-4 gap-1.5">
         {itens.map((i) => (
-          <span key={i.id} className="flex flex-col items-center gap-1" title={`${i.nome}: ${conexoes[i.id] ? "ligado" : "desligado"}`}>
+          <span key={i.id} className="flex flex-col items-center gap-1" title={`${i.nome}: ${conexoes[i.id] ? "Connected" : "Disconnected"}`}>
             <span className={`h-1.5 w-full rounded-full ${conexoes[i.id] ? "bg-ok" : "bg-linha-forte"}`} />
             <span className="text-[10px] text-tinta-3">{i.nome}</span>
           </span>
@@ -209,22 +209,22 @@ function Tema({ mini = false }: { mini?: boolean }) {
     }
   };
   const opcoes = [
-    { id: "sistema", nome: "Tema do sistema", Ic: Monitor },
-    { id: "claro", nome: "Tema claro", Ic: Sun },
-    { id: "escuro", nome: "Tema escuro", Ic: Moon },
+    { id: "sistema", nome: "System theme", Ic: Monitor },
+    { id: "claro", nome: "Light theme", Ic: Sun },
+    { id: "escuro", nome: "Dark theme", Ic: Moon },
   ];
   if (mini) {
     const i = opcoes.findIndex((o) => o.id === tema);
     const prox = opcoes[(i + 1) % opcoes.length];
     const Atual = opcoes[i < 0 ? 0 : i].Ic;
     return (
-      <button onClick={() => aplicar(prox.id)} className="grid h-9 w-9 place-items-center rounded-[10px] text-tinta-3 hover:bg-rebaixo hover:text-tinta" aria-label={`Trocar para ${prox.nome}`} title={prox.nome}>
+      <button onClick={() => aplicar(prox.id)} className="grid h-9 w-9 place-items-center rounded-[10px] text-tinta-3 hover:bg-rebaixo hover:text-tinta" aria-label={`Switch to ${prox.nome}`} title={prox.nome}>
         <Atual className="h-4 w-4" />
       </button>
     );
   }
   return (
-    <div className="relative grid grid-cols-3 rounded-[10px] bg-rebaixo p-0.5" role="radiogroup" aria-label="Tema">
+    <div className="relative grid grid-cols-3 rounded-[10px] bg-rebaixo p-0.5" role="radiogroup" aria-label="Theme">
       <span
         aria-hidden
         className="indicador-menu absolute bottom-0.5 left-0.5 top-0.5 w-[calc((100%-4px)/3)] rounded-[8px] bg-superficie shadow-[var(--sombra)]"
