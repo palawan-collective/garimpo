@@ -3,25 +3,22 @@
 import { MapPin } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-const CAPITAIS = new Set(["Rio Branco|AC", "Maceió|AL", "Macapá|AP", "Manaus|AM", "Salvador|BA", "Fortaleza|CE", "Brasília|DF", "Vitória|ES", "Goiânia|GO", "São Luís|MA", "Cuiabá|MT", "Campo Grande|MS", "Belo Horizonte|MG", "Belém|PA", "João Pessoa|PB", "Curitiba|PR", "Recife|PE", "Teresina|PI", "Rio de Janeiro|RJ", "Natal|RN", "Porto Alegre|RS", "Porto Velho|RO", "Boa Vista|RR", "Florianópolis|SC", "São Paulo|SP", "Aracaju|SE", "Palmas|TO"]);
-
-/** Cidades grandes (acima de ~300 mil hab.): aparecem primeiro. */
-const GRANDES = new Set(["Guarulhos|SP", "Campinas|SP", "São Gonçalo|RJ", "Duque de Caxias|RJ", "Nova Iguaçu|RJ", "São Bernardo do Campo|SP", "Santo André|SP", "Osasco|SP", "Jaboatão dos Guararapes|PE", "São José dos Campos|SP", "Ribeirão Preto|SP", "Uberlândia|MG", "Sorocaba|SP", "Contagem|MG", "Feira de Santana|BA", "Joinville|SC", "Juiz de Fora|MG", "Londrina|PR", "Aparecida de Goiânia|GO", "Serra|ES", "Niterói|RJ", "Ananindeua|PA", "Belford Roxo|RJ", "Caxias do Sul|RS", "Campos dos Goytacazes|RJ", "São João de Meriti|RJ", "Vila Velha|ES", "Mauá|SP", "São José do Rio Preto|SP", "Mogi das Cruzes|SP", "Santos|SP", "Betim|MG", "Diadema|SP", "Jundiaí|SP", "Campina Grande|PB", "Maringá|PR", "Montes Claros|MG", "Piracicaba|SP", "Carapicuíba|SP", "Olinda|PE", "Cariacica|ES", "Bauru|SP", "Rio Verde|GO", "Anápolis|GO", "Vitória da Conquista|BA", "Caucaia|CE", "Canoas|RS", "Ponta Grossa|PR", "Pelotas|RS", "Blumenau|SC", "Franca|SP", "Paulista|PE", "Uberaba|MG", "Petrolina|PE", "Cascavel|PR", "Guarujá|SP", "Ribeirão das Neves|MG", "Praia Grande|SP", "Taubaté|SP", "Limeira|SP", "Santarém|PA", "Camaçari|BA", "Suzano|SP", "Governador Valadares|MG", "Petrópolis|RJ", "Mossoró|RN", "Taboão da Serra|SP", "Várzea Grande|MT", "São José dos Pinhais|PR", "Gravataí|RS", "Volta Redonda|RJ", "Juazeiro do Norte|CE", "Imperatriz|MA", "Foz do Iguaçu|PR", "São José|SC", "Palhoça|SC", "Itajaí|SC", "Chapecó|SC", "Barueri|SP", "Sumaré|SP", "São Carlos|SP", "Indaiatuba|SP", "Americana|SP", "Marília|SP", "Presidente Prudente|SP", "Araraquara|SP", "Hortolândia|SP", "Valinhos|SP", "Atibaia|SP", "Arapiraca|AL", "Caruaru|PE", "Dourados|MS", "Novo Hamburgo|RS", "Santa Maria|RS", "Passo Fundo|RS", "Ipatinga|MG", "Sete Lagoas|MG", "Divinópolis|MG", "Itaquaquecetuba|SP", "Embu das Artes|SP", "Cotia|SP", "Macaé|RJ", "Cabo Frio|RJ", "Angra dos Reis|RJ", "Nova Friburgo|RJ", "Parnamirim|RN", "Lauro de Freitas|BA", "Itabuna|BA", "Ilhéus|BA", "Juazeiro|BA", "Marabá|PA", "Parauapebas|PA", "Sobral|CE", "Maracanaú|CE", "Rondonópolis|MT", "Sinop|MT", "Balneário Camboriú|SC", "Criciúma|SC", "Lages|SC", "Guarapuava|PR", "Colombo|PR", "Toledo|PR"]);
-
-let cache: Promise<string[]> | null = null;
-const carregar = () => (cache ??= fetch("/cidades-br.json").then((r) => r.json() as Promise<string[]>).catch(() => ((cache = null), [])));
+// Starter suggestions only. Free-text entry supports any city worldwide.
+const CAPITAIS = new Set(["Manila|Metro Manila"]);
+const GRANDES = new Set(["Quezon City|Metro Manila", "Cebu City|Cebu", "Davao City|Davao del Sur", "Iloilo City|Iloilo", "Puerto Princesa|Palawan"]);
+const PH_CITIES = ["Manila|Metro Manila","Quezon City|Metro Manila","Makati|Metro Manila","Taguig|Metro Manila","Pasig|Metro Manila","Parañaque|Metro Manila","Pasay|Metro Manila","Mandaluyong|Metro Manila","Muntinlupa|Metro Manila","Caloocan|Metro Manila","Marikina|Metro Manila","Cebu City|Cebu","Mandaue|Cebu","Lapu-Lapu|Cebu","Davao City|Davao del Sur","Iloilo City|Iloilo","Bacolod|Negros Occidental","Baguio|Benguet","Angeles|Pampanga","Cagayan de Oro|Misamis Oriental","General Santos|South Cotabato","Zamboanga City|Zamboanga del Sur","Puerto Princesa|Palawan","San Vicente|Palawan","Port Barton|Palawan","El Nido|Palawan","Coron|Palawan","Roxas|Palawan","Taytay|Palawan","Aborlan|Palawan","Narra|Palawan","Brooke's Point|Palawan","Balabac|Palawan","Sabang|Palawan","Dumaguete|Negros Oriental","Tagbilaran|Bohol","Tacloban|Leyte","Legazpi|Albay","Naga|Camarines Sur","Batangas City|Batangas","Lipa|Batangas","Antipolo|Rizal","Dasmariñas|Cavite","Calamba|Laguna","Lucena|Quezon","Butuan|Agusan del Norte","Surigao City|Surigao del Norte"];
+const carregar = () => Promise.resolve(PH_CITIES);
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
 /**
- * Campo de cidade com as 5.570 cidades do Brasil (IBGE): filtra enquanto digita,
- * setas + Enter escolhem. Sai no formato "Campinas, SP". Texto livre também vale.
+ * Philippine starter suggestions with keyboard selection and worldwide free-text entry.
  */
 export function CampoCidade({
   name = "cidade",
   valor,
   aoMudar,
   className = "campo",
-  placeholder = "Cidade",
+  placeholder = "City or municipality",
   required,
   semIcone = false,
 }: {

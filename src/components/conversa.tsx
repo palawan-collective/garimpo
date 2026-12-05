@@ -19,7 +19,7 @@ export function RolarFim({ chave }: { chave: string }) {
 function BotaoEnviar() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-label="Enviar" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-acao text-acao-texto transition-transform active:scale-95 disabled:opacity-50">
+    <button type="submit" disabled={pending} aria-label="Send" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-acao text-acao-texto transition-transform active:scale-95 disabled:opacity-50">
       <SendHorizontal className={`h-[18px] w-[18px] ${pending ? "animate-pulse" : ""}`} />
     </button>
   );
@@ -67,7 +67,7 @@ export function Escrever({ negocioId, sugestao, bloqueio }: { negocioId: string;
                 if (texto.trim()) form.current?.requestSubmit();
               }
             }}
-            placeholder={sugestao ?? "Escreva uma mensagem"}
+            placeholder={sugestao ?? "Write a message"}
             className="max-h-40 min-h-[24px] w-full resize-none bg-transparent text-[15px] leading-6 outline-none placeholder:text-tinta-3"
           />
         </div>
@@ -75,7 +75,7 @@ export function Escrever({ negocioId, sugestao, bloqueio }: { negocioId: string;
       </div>
       <label className="mt-2 flex items-center gap-2 pl-2 text-[12px] text-tinta-3">
         <input type="checkbox" name="forcar" value="1" checked={forcar} onChange={(e) => setForcar(e.target.checked)} className="accent-[var(--acao)]" />
-        enviar mesmo com termo da lista negra
+        Send despite a blocked term
       </label>
     </form>
   );

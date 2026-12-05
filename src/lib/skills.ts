@@ -74,24 +74,24 @@ export async function sincronizarPasta(): Promise<number> {
  */
 export async function importarGithub(endereco: string, token?: string): Promise<{ importadas: string[] }> {
   const m = endereco.trim().match(/github\.com\/([^/\s]+)\/([^/\s#?]+?)(?:\.git)?(?:\/tree\/([^/\s]+)(\/[^\s#?]*)?)?\/?$/i);
-  if (!m) throw new Error("Endereço inválido. Use https://github.com/dono/repositorio");
+  if (!m) throw new Error("Invalid URL. Use https://github.com/owner/repository");
   const [, dono, repo, ramoUrl, subpasta] = m;
   const h: Record<string, string> = { accept: "application/vnd.github+json", "user-agent": "garimpo" };
   if (token) h.authorization = `Bearer ${token}`;
   const api = `https://api.github.com/repos/${dono}/${repo}`;
   const info = await fetch(api, { headers: h });
-  if (!info.ok) throw new Error(info.status === 404 ? "Repositório não encontrado (se for privado, informe um token)." : `GitHub respondeu ${info.status}.`);
+  if (!info.ok) throw new Error(info.status === 404 ? "Repository not found. Private repositories require a token." : `GitHub returned ${info.status}.`);
   const ramo = ramoUrl || ((await info.json()) as { default_branch: string }).default_branch;
   const arv = await fetch(`${api}/git/trees/${encodeURIComponent(ramo)}?recursive=1`, { headers: h });
-  if (!arv.ok) throw new Error(`Não consegui ler os arquivos (${arv.status}).`);
+  if (!arv.ok) throw new Error(`Could not read files (${arv.status}).`);
   const arquivos = ((await arv.json()) as { tree: { path: string; type: string; size?: number }[] }).tree.filter((t) => t.type === "blob");
   const prefixo = subpasta ? subpasta.replace(/^\/|\/$/g, "") + "/" : "";
   const skills = arquivos.filter((a) => a.path.startsWith(prefixo) && /(^|\/)SKILL\.md$/.test(a.path)).slice(0, 60);
-  if (!skills.length) throw new Error("Nenhum SKILL.md encontrado nesse repositório.");
+  if (!skills.length) throw new Error("No SKILL.md files found in this repository.");
 
   const cru = async (p: string) => {
     const r = await fetch(`https://raw.githubusercontent.com/${dono}/${repo}/${encodeURIComponent(ramo)}/${p.split("/").map(encodeURIComponent).join("/")}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
-    if (!r.ok) throw new Error(`Falhou ao baixar ${p} (${r.status}).`);
+    if (!r.ok) throw new Error(`Could not download ${p} (${r.status}).`);
     return r.text();
   };
   const importadas: string[] = [];
@@ -107,4 +107,4 @@ export async function importarGithub(endereco: string, token?: string): Promise<
   return { importadas };
 }
 
-export const REPO_PADRAO = "https://github.com/matheusmongarde/skill-prospeccao";
+export const REPO_PADRAO = "https://github.com/palawan-collective/garimpo/tree/english-localization/skills";
